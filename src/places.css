@@ -1,0 +1,26 @@
+.place-controls { display: flex; gap: 16px; align-items: center }
+.place-controls .filter { width: auto; font-weight: 680; padding-right: 22px; background: #fffef9 }
+.no-places { padding: clamp(50px, 13svh, 150px) 0; text-align: center }
+.place-art { display: flex; gap: 8px; justify-content: center; margin-bottom: 32px }
+.place-art svg:first-child { transform: rotate(-12deg) }
+.place-art svg:last-child { transform: rotate(15deg) }
+.no-places p { margin: 15px auto 28px }
+.place-list { list-style: none; padding: 0 28px }
+.place-list li { padding: 24px 0; display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 22px; overflow-wrap: anywhere }
+.place-list li + li { border-top: 1.5px solid #d6cec5 }
+.place-list li > svg { padding: 10px; background: #ffd1de; border: 2px solid; border-radius: 17px }
+.place-list li:nth-child(even) > svg { background: #ffe69d }
+.place-list h3 { margin-top: 4px }
+.place-list p, .place-result p { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 75ch; margin-top: 10px }
+.instagram { display: inline-flex; gap: 6px; align-items: center; font-size: 15px; margin-top: 13px; text-decoration: underline; text-underline-offset: 3px }
+@media (max-width: 950px) {
+  .places .page-heading { flex-direction: column }
+  .place-list { padding: 0 14px }
+  .place-list li { gap: 10px; padding: 18px 0 }
+  .place-list li > svg { width: 44px; height: 44px; padding: 6px; border-radius: 12px }
+  .place-list h3 { font-size: 21px }
+  .place-controls { gap: 10px }
+  .place-controls .btn, .place-controls .filter { font-size: 14px; padding: 10px 12px; min-height: 45px }
+  .no-places p { max-width: 280px }
+  .no-places h2 { font-size: 26px }
+}

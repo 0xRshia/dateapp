@@ -1,0 +1,226 @@
+import { useState } from 'react'
+import { eligibleIdeas, illustrationFor, pick } from './ideas'
+import { newId } from './store'
+import Icon from './Icon'
+import Dialog, { SubmitRow } from './Dialog'
+import Wheel from './Wheel'
+import { Sticker, themes } from './Stickers'
+
+function AddIdea({ categories, category, onAdd, close }) {
+  const [custom, setCustom] = useState(!categories.length)
+  const [name, setName] = useState('')
+  const [group, setGroup] = useState(category)
+  const [newCategory, setNewCategory] = useState('')
+
+  function submit(event) {
+    event.preventDefault()
+    const input = custom ? newCategory.trim() : group
+    const existing = categories.find(item => item.toLowerCase() === input.toLowerCase())
+    if (name.trim() && input) {
+      onAdd({ id: newId(), name: name.trim(), category: existing ?? input, tags: [], description: '' })
+    }
+  }
+
+  return (
+    <Dialog title="Add a date idea" onClose={close}>
+      <form onSubmit={submit}>
+        <label>Name
+          <input required value={name} onChange={event => setName(event.target.value)} maxLength={150} pattern=".*\S.*"/>
+        </label>
+        <label>Category
+          <select required value={custom ? 'new' : group ? categories.indexOf(group) : ''} onChange={event => {
+            const value = event.target.value
+            setCustom(value === 'new')
+            if (value !== 'new') setGroup(categories[value])
+          }}>
+            <option value="" disabled>Choose a category</option>
+            {categories.map((item, index) => <option key={item} value={index}>{item}</option>)}
+            <option value="new">+ New category</option>
+          </select>
+        </label>
+        {custom && <label>New category
+          <input required value={newCategory} onChange={event => setNewCategory(event.target.value)} maxLength={48} pattern=".*\S.*"/>
+        </label>}
+        <SubmitRow submit="Add idea" onClose={close}/>
+      </form>
+    </Dialog>
+  )
+}
+
+function Library({ savedList, items, close, decide }) {
+  const [query, setQuery] = useState('')
+  const results = items.filter(idea => (idea.name + ' ' + idea.category).toLowerCase().includes(query.trim().toLowerCase()))
+  return (
+    <Dialog title={savedList ? 'Will do' : 'Idea pool'} onClose={close} className="library">
+      {savedList && <p>Schedule these ideas in the date planner.</p>}
+      {items.length > 0 && <div className="search-field">
+        <Icon name="search"/>
+        <input type="search" aria-label="Search ideas" placeholder="Search ideas or categories"
+          value={query} onChange={event => setQuery(event.target.value)}/>
+      </div>}
+      <ul className="idea-list">
+        {results.map(idea => (
+          <li key={idea.id}>
+            <div>
+              <strong>{idea.name}</strong>
+              <small>{idea.category}</small>
+              {idea.description && <p>{idea.description}</p>}
+            </div>
+            {savedList
+              ? <button className="icon-btn" title="Return to pool" aria-label={'Return to pool — ' + idea.name}
+                  onClick={() => decide(idea, null)}><Icon name="restore"/></button>
+              : <button className="icon-btn" title="Will do" aria-label={'Will do — ' + idea.name}
+                  onClick={() => decide(idea, 'saved')}><Icon name="heart"/></button>}
+          </li>
+        ))}
+      </ul>
+      {!results.length && <p className="no-results">
+        {items.length ? 'No matching ideas.' : savedList ? 'Choose “Will do” after a spin to save an idea here.' : 'Add an idea to refill your pool.'}
+      </p>}
+    </Dialog>
+  )
+}
+
+const outcomes = { picked: 'Picked', skipped: 'Skipped', saved: 'Will do', deleted: 'Deleted', returned: 'Returned to pool' }
+const timestamp = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+
+function History({ history, ideas, close }) {
+  const names = new Map(ideas.map(idea => [idea.id, idea.name]))
+  const [limit, setLimit] = useState(50)
+  return (
+    <Dialog title="Picker history" onClose={close} className="library">
+      {!history.length && <p className="no-results">Your spins and choices will appear here.</p>}
+      <ul className="idea-list">
+        {history.slice(0, limit).map(entry => (
+          <li key={entry.id}>
+            <div>
+              <strong>{names.get(entry.ideaId)}</strong>
+              <small><bdi>{entry.by}</bdi> · {entry.at ? timestamp.format(entry.at) : 'Earlier choice'}</small>
+            </div>
+            <span className="pick-outcome" data-result={entry.result}>{outcomes[entry.result]}</span>
+          </li>
+        ))}
+      </ul>
+      {history.length > limit && <button className="text-link" onClick={() => setLimit(limit + 50)}>Show older picks</button>}
+    </Dialog>
+  )
+}
+
+function Result({ idea, sticker, decide }) {
+  function skip() {
+    decide(idea, 'skipped')
+  }
+  return (
+    <Dialog title="Your date idea" className="result" onClose={skip}>
+      <Sticker name={sticker} width={78} height={78}/>
+      <small>{idea.category}</small>
+      <h3>{idea.name}</h3>
+      {idea.description && <p>{idea.description}</p>}
+      {!!idea.tags.length && <div className="tags">{idea.tags.map(tag => <span key={tag}>{tag}</span>)}</div>}
+      <div className="actions">
+        <button className="btn" onClick={skip}><Icon name="skip"/>Skip</button>
+        <button className="btn primary" onClick={() => decide(idea, 'saved')}><Icon name="heart"/>Will do</button>
+        <button className="btn" onClick={() => decide(idea, 'deleted')}><Icon name="delete"/>Delete</button>
+      </div>
+    </Dialog>
+  )
+}
+
+export default function Picker({ ideas, pool, saved, history, modal, show, close, save, notify }) {
+  const [category, setCategory] = useState('')
+  const [angle, setAngle] = useState(0)
+  const categories = [...new Set(ideas.map(idea => idea.category))].sort()
+  const available = eligibleIdeas(pool, category)
+  const spinning = modal?.type === 'spinning'
+  const disabled = !available.length || spinning
+
+  function spin() {
+    if (disabled) return
+    const idea = pick(available)
+    const spinId = newId()
+    if (!save({ type: 'spin', id: idea.id, changeId: spinId })) return
+    const sticker = illustrationFor(idea) ?? pick(themes)
+    const slice = themes.indexOf(sticker)
+    const turn = 360 / themes.length
+    setAngle(angle - (angle % 360) + 360 * 5 - slice * turn)
+    show({ type: 'spinning', idea, sticker, spinId })
+  }
+
+  function stop() {
+    if (!spinning) return
+    if (pool.some(item => item.id === modal.idea.id)) show({ ...modal, type: 'result' })
+    else {
+      close()
+      notify('This idea has already left the pool.')
+    }
+  }
+
+  function addIdea(idea) {
+    if (save({ type: 'idea', item: idea })) {
+      if (category) setCategory(idea.category)
+      close()
+      notify('Added to your idea pool')
+    }
+  }
+
+  function decide(idea, decision) {
+    function record(value, spinId) {
+      return save({ type: 'decision', id: idea.id, value, spinId })
+    }
+    if (!record(decision, modal.spinId) || modal.type !== 'result') return
+    close()
+    if (decision === 'skipped') return
+    notify(decision === 'saved' ? 'Saved to Will do' : 'Removed from the pool', () => record(null))
+  }
+
+  return (
+    <main className="picker">
+      <Wheel angle={angle} spinning={spinning} onSpin={spin} onStop={stop} disabled={disabled}/>
+      <div className="intro">
+        <h1>Date roulette<svg viewBox="0 0 46 48" aria-hidden="true">
+          <path d="M5 22 10 5m7 23L32 10M23 39l19-5" stroke="currentColor" fill="none" strokeLinecap="round" strokeWidth="5.5"/>
+        </svg></h1>
+        <p>Let the wheel pick your next date idea.</p>
+      </div>
+      <div className="controls">
+        <div className="field-label">
+          <div>
+            <label htmlFor="category">Category</label>
+            {category && <small> · {available.length} {available.length === 1 ? 'idea' : 'ideas'}</small>}
+          </div>
+          <button className="history-link" onClick={() => show({ type: 'history' })} disabled={spinning}>
+            <Icon name="history" size={17}/>History
+          </button>
+        </div>
+        <div className="category-select">
+          <Icon name="category" size={23}/>
+          <select id="category" value={category} disabled={spinning} onChange={event => setCategory(event.target.value)}>
+            <option value="">All categories</option>
+            {categories.map(name => <option key={name}>{name}</option>)}
+          </select>
+          <Icon name="down" size={23}/>
+        </div>
+        {!available.length && <p className="pool-empty">{pool.length
+          ? 'No ideas left in this category. Try another or add an idea.'
+          : 'Your pool is empty. Add an idea or return one from Will do.'}</p>}
+        <button className="btn spin" disabled={disabled} onClick={spin}>
+          <Icon name="sparkle" size={27}/>{spinning ? 'Spinning…' : 'Spin the wheel'}
+        </button>
+        <div className="library-links">
+          <button onClick={() => show({ type: 'pool' })} disabled={spinning}>
+            <Icon name="stack" size={21}/>Idea pool <span>{pool.length}</span>
+          </button>
+          <button onClick={() => show({ type: 'saved' })} disabled={spinning}>
+            <Icon name="heart" size={21}/>Will do <span>{saved.length}</span>
+          </button>
+        </div>
+      </div>
+
+      {modal?.type === 'add' && <AddIdea {...{ categories, category, close }} onAdd={addIdea}/>}
+      {modal?.type === 'result' && <Result {...modal} decide={decide}/>}
+      {modal?.type === 'history' && <History {...{ history, ideas, close }}/>}
+      {['pool', 'saved'].includes(modal?.type) && <Library items={modal.type === 'pool' ? pool : saved}
+        savedList={modal.type === 'saved'} close={close} decide={decide}/>}
+    </main>
+  )
+}

@@ -1,0 +1,317 @@
+Active & adventurous
+1. Go-kart racing. [Reservation] [Budget]
+2. Escape room. [Reservation] [Budget]
+3. Ice skating. [Opening hours] [Budget]
+4. Bowling with funny bets. [Opening hours] [Budget]
+5. Horseback riding. [Reservation] [Budget] [Travel]
+6. Laser tag. [Opening hours] [Budget]
+7. Mini-golf. [Opening hours] [Budget]
+8. Indoor bouldering. [Opening hours] [Budget]
+9. Trampoline park. [Opening hours] [Budget]
+10. Roller-skating rink. [Opening hours] [Budget]
+11. Archery range. [Reservation] [Budget]
+12. Axe-throwing session. [Reservation] [Budget]
+13. Paintball match. [Weather] [Reservation] [Budget]
+14. Kayaking or paddleboarding. [Seasonal] [Weather] [Reservation] [Budget]
+15. Bike rental around the city. [Weather] [Daylight] [Budget]
+16. Sunset hike with packed snacks. [Weather] [Daylight]
+17. Batting cages. [Opening hours] [Budget]
+18. Zipline or treetop adventure park. [Seasonal] [Weather] [Reservation] [Budget] [Travel]
+19. Pool or billiards tournament. [Opening hours] [Budget]
+20. City scavenger hunt. [Daylight] [Weather]
+Creative & hands-on
+21. Cooking an unfamiliar dish together. [Budget]
+22. Making perfumes for each other. [Budget]
+23. Making a short film together.
+24. Photography challenge. Explore the city, photograph each other, and create a small album. [Weather] [Daylight]
+25. Mystery road trip. Pick a destination, prepare a playlist, bring snacks, and return before 10:30pm. [Travel] [Budget]
+26. Paint and switch. Exchange canvases every five minutes until you have two shared paintings. [Budget]
+27. Air-dry clay sculptures at home. [Budget]
+28. Decorate ready-made candles. [Budget]
+29. Make beaded jewelry for each other. [Budget]
+30. Create a flower arrangement from market flowers. [Seasonal] [Opening hours] [Budget]
+31. Tie-dye or screen-print tote bags. [Budget]
+32. Build a terrarium. [Budget]
+33. Assemble a LEGO or model set. [Budget]
+34. Write and record a song.
+35. Mix signature cocktails or mocktails. [Budget]
+Entertainment
+36. Arcade night. [Opening hours] [Budget]
+37. Karaoke night. [Schedule] [Budget]
+38. Live comedy show. [Schedule] [Budget]
+39. Concert or local live music. [Schedule] [Budget]
+40. Theater or musical performance. [Schedule] [Budget]
+41. Outdoor movie. [Seasonal] [Weather] [Schedule] [Budget]
+42. Drive-in movie. [Seasonal] [Weather] [Schedule] [Budget]
+43. Attend a sports game. [Schedule] [Budget]
+44. Trivia night. [Schedule] [Budget]
+45. Board-game café. [Opening hours] [Budget]
+46. Murder-mystery dinner. [Schedule] [Reservation] [Budget]
+47. Improv show. [Schedule] [Budget]
+48. Open-mic night. [Schedule]
+49. Magic or illusion show. [Schedule] [Budget]
+50. Planetarium show. [Schedule] [Budget]
+Food & exploration
+51. Café-hopping taste test. [Opening hours] [Budget]
+52. Farmers’ market followed by cooking dinner. [Seasonal] [Schedule] [Budget]
+53. Picnic in a scenic location. [Weather] [Daylight]
+54. Dessert crawl. [Opening hours] [Budget]
+55. Street-food tour. [Schedule] [Budget] [Travel]
+56. Blind taste-test challenge. [Budget]
+57. Make pizza from scratch. [Budget]
+58. Tea-tasting evening. [Budget]
+59. Cheese or chocolate tasting. [Budget]
+60. Food-truck hunt. [Schedule] [Weather] [Budget]
+61. Rooftop dinner at sunset. [Weather] [Reservation] [Budget]
+62. Breakfast-for-dinner challenge. [Budget]
+63. Themed dinner night at home. [Budget]
+64. Outdoor barbecue or park cookout. [Seasonal] [Weather] [Budget]
+65. Bakery crawl. [Opening hours] [Budget]
+Romantic & meaningful
+66. Recreate your first date. [Budget]
+67. Sunset boat or ferry ride. [Schedule] [Weather] [Reservation] [Budget]
+68. Couples spa evening at home. [Budget]
+69. Stargazing with a constellation app. [Weather] [Daylight]
+70. Volunteer together. [Schedule]
+71. Plan a dream trip. [Budget]
+72. Create a couple’s bucket list and complete one small item. [Budget]
+73. Create a time capsule. [Budget]
+74. Relationship question-card night.
+75. Home dance party with a shared playlist.
+76. Exchange surprise gifts under a set budget. [Budget]
+77. Build a date jar.
+78. Self-guided language phrase challenge.
+79. Show each other meaningful childhood places. [Travel]
+80. Make a scrapbook or photo album. [Budget]
+Creative & intimate
+81. Draw each other blindfolded.
+82. Create a shared relationship mood board. [Budget]
+83. Design matching phone wallpapers.
+84. Write a two-person story, one sentence at a time.
+85. Make playlists for each other.
+86. Create a relationship museum with meaningful objects and notes.
+87. Draw a comic about your relationship.
+88. Paint portraits using only three colors. [Budget]
+89. Make a stop-motion scene with household objects.
+90. Write six-word love stories.
+91. Create a private photo booth at home.
+92. Decorate one room corner together. [Budget]
+93. Make a shared recipe book.
+94. Write postcards to your future selves. [Budget]
+95. Make handmade gifts for each other. [Budget]
+96. Create a mini zine about your best memories. [Budget]
+Funny & romantic
+97. Make no-cook snacks while wearing oven mitts.
+98. Recreate each other’s selfies.
+99. Give each other ridiculous award speeches.
+100. Do impressions of your first meeting.
+101. Write fake celebrity biographies for each other.
+102. Describe menu dishes like dramatic food critics. [Budget]
+103. Wear outfits chosen from each other’s wardrobes.
+104. Make a romantic commercial for a household object.
+105. Read cheesy poetry dramatically.
+106. Take couple photos with absurd poses.
+107. Invent a fake holiday and celebrate it. [Budget]
+108. Give a five-minute tour of your home as if it were a museum.
+109. Have a compliment battle.
+110. Create a silly couple’s horoscope.
+111. Design a fake restaurant menu for your relationship.
+112. Perform a dramatic reading of a grocery list.
+Competitive & exciting
+113. Racing simulator challenge. [Opening hours] [Budget]
+114. Pool tournament. [Opening hours] [Budget]
+115. Darts tournament. [Opening hours] [Budget]
+116. Table-tennis ladder. [Opening hours] [Budget]
+117. Badminton match. [Weather] [Reservation] [Budget]
+118. Disc-golf round. [Weather] [Daylight]
+119. Nerf target competition.
+120. Paper-airplane distance contest.
+121. Water-balloon accuracy challenge. [Seasonal] [Weather]
+122. Supermarket scavenger race. [Opening hours] [Budget]
+123. Photo-bingo competition. [Weather] [Daylight]
+124. Trivia showdown at home.
+125. Minute-to-Win-It tournament.
+126. Jigsaw-puzzle race. [Budget]
+127. Video-game tournament. [Budget]
+128. Card-game tournament.
+Teamwork & adventure
+129. Geocaching adventure. [Weather] [Daylight] [Travel]
+130. Tandem bike ride. [Weather] [Daylight] [Budget]
+131. Build a picnic from a mystery grocery list. [Budget]
+132. Navigate a new neighborhood using only a paper map. [Daylight] [Weather]
+133. Create a relay challenge in a park. [Weather] [Daylight]
+134. Take a self-guided architecture walk. [Daylight] [Weather]
+135. Use public transit to visit a random nearby stop. [Schedule] [Travel]
+136. Build and fly a kite together. [Seasonal] [Weather] [Daylight]
+137. Assemble a flat-pack furniture piece. [Budget]
+138. Solve a puzzle hunt. [Budget]
+139. Cook a three-course meal with assigned roles. [Budget]
+140. Create a short documentary about your neighborhood. [Daylight] [Weather]
+141. Complete nature-trail bingo. [Weather] [Daylight]
+142. Organize a small charity donation run. [Schedule]
+143. Build a blanket fort and complete an indoor quest.
+144. Plan and complete a neighborhood photo route. [Weather] [Daylight]
+Playful & physical
+145. Water-gun battle. [Seasonal] [Weather]
+146. Balloon volleyball.
+147. Pillow-fort capture game.
+148. Dance-off at home.
+149. Learn a dance routine from a video.
+150. Freeze-dance challenge.
+151. Hula-hoop contest.
+152. Sidewalk-chalk obstacle course. [Weather] [Daylight]
+153. Frisbee games. [Weather] [Daylight]
+154. Giant bubble-making. [Weather]
+155. Human-sized tic-tac-toe. [Weather] [Daylight]
+156. Twister.
+157. Sack race or three-legged race. [Weather] [Daylight]
+158. Playground challenge. [Weather] [Daylight]
+159. Indoor hide-and-seek with clues.
+160. Sock-sliding tournament on a safe floor.
+Cozy & intimate
+161. Floor picnic with pillows and fairy lights.
+162. Themed movie marathon. [Budget]
+163. Read books aloud to each other.
+164. Home spa evening. [Budget]
+165. Hot-chocolate flight. [Budget]
+166. Cook soup and watch a film. [Budget]
+167. Secret-ingredient bake-off. [Budget]
+168. Decorate cupcakes or cookies. [Budget]
+169. Candlelit takeout picnic. [Budget]
+170. Listen to a shared playlist in low light.
+171. No-phone tea evening. [Budget]
+172. Look through old photos together.
+173. Watch a mystery episode and predict the ending.
+174. Write letters to open next year.
+175. Late-night dessert and balcony conversation. [Weather]
+176. Living-room campout.
+Personal & romantic
+177. Interview each other with childhood questions.
+178. Make a relationship timeline.
+179. Visit each other’s favorite local places. [Travel]
+180. Recreate a favorite childhood meal. [Budget]
+181. Exchange “things I appreciate about you” notes.
+182. Plan a shared savings goal.
+183. Build a future-home mood board.
+184. Make a list of traditions to start.
+185. Record family-history stories.
+186. Create a support plan for difficult days.
+187. Take a walk and share one personal dream each. [Weather]
+188. Make a “why I chose you” jar.
+189. Visit a meaningful place at sunset. [Weather] [Daylight] [Travel]
+190. Write promises for the next year.
+191. Create a memory box. [Budget]
+192. Cook a meal inspired by both families. [Budget]
+Carefree & nostalgic
+193. Visit an old neighborhood or school area. [Daylight] [Travel]
+194. Play childhood board games.
+195. Buy nostalgic snacks and rate them. [Budget]
+196. Watch cartoons from childhood.
+197. Browse a retro game store. [Opening hours] [Budget]
+198. Make friendship bracelets. [Budget]
+199. Ride a carousel or fairground attraction. [Seasonal] [Schedule] [Budget]
+200. Play tag in a park. [Weather] [Daylight]
+201. Recreate an old family photo.
+202. Make paper fortune tellers.
+203. Play classic card games.
+204. Visit a toy store and choose gifts under a budget. [Opening hours] [Budget]
+205. Rent bikes and revisit childhood spots. [Weather] [Daylight] [Budget]
+206. Pack a childhood-style lunchbox picnic. [Weather]
+207. Watch a childhood favorite movie. [Budget]
+208. Use disposable cameras for a day. [Budget]
+Flirty & intimate
+209. Compliment scavenger hunt. [Daylight] [Weather]
+210. Secret-note trail around the city. [Daylight] [Weather]
+211. Dress-up dinner at home. [Budget]
+212. Slow-dance in three different locations. [Weather] [Daylight]
+213. Make each other a blind-taste menu. [Budget]
+214. Ask “this or that” questions over dessert. [Budget]
+215. Recreate a movie date scene. [Budget]
+216. Take turns planning one surprise hour. [Budget]
+217. Exchange relaxing massages. [Budget]
+218. Choose each other’s dessert. [Budget]
+219. Make a kiss, hug, and compliment card deck.
+220. Take a sunset walk with phones away. [Weather] [Daylight]
+221. Create playlists of songs that remind you of each other.
+222. Write flirtatious postcards to open later. [Budget]
+223. Try a two-minute eye-contact challenge.
+224. Plan an outfit and photo shoot for each other. [Weather] [Daylight]
+Silly & spontaneous
+225. Flip a coin to choose every turn.
+226. Let a random number generator choose your route. [Travel]
+227. Visit the nearest place neither of you has tried. [Travel]
+228. Buy ingredients based on three random colors. [Budget]
+229. Speak in accents for twenty minutes.
+230. Wear one silly accessory each.
+231. Point to a nearby map location and go there. [Travel]
+232. Order the strangest dessert on the menu. [Budget]
+233. Invent a dance in a quiet public space. [Weather] [Daylight]
+234. Take transit to a nearby final stop and return before 10:30pm. [Schedule] [Travel]
+235. Choose grocery-store snacks with your eyes closed. [Budget]
+236. Make a five-minute movie with random props.
+237. Swap jackets and style each other.
+238. Start a drawing with your eyes closed and finish it together.
+239. Give each other ridiculous missions for one hour.
+240. Go on a walk where you say yes to the next harmless idea. [Weather]
+Creative & memorable
+241. Museum late-night program. [Schedule] [Opening hours] [Budget]
+242. Aquarium evening visit. [Opening hours] [Budget]
+243. Poetry reading or author talk. [Schedule] [Budget]
+244. Independent cinema or short-film festival. [Schedule] [Budget]
+245. Night-market visit. [Seasonal] [Schedule] [Budget]
+246. Flea-market treasure hunt. [Schedule] [Budget]
+247. Bookstore date and choose books for each other. [Opening hours] [Budget]
+248. Ice-cream walk. [Seasonal] [Weather] [Budget]
+249. Make a time-lapse of the date. [Weather] [Daylight]
+250. Create a shared travel scrapbook. [Budget]
+251. Paint a large canvas together. [Budget]
+252. Design a custom card game about your relationship.
+253. Record a mini-documentary about your city. [Daylight] [Weather]
+254. Create a photo calendar. [Budget]
+255. Make a date passport and stamp it after every outing. [Budget]
+New additions
+256. Visit an observatory during public viewing. [Schedule] [Weather]
+257. Attend a public lecture or university event. [Schedule]
+258. Tour a historic house or palace. [Opening hours] [Schedule] [Budget]
+259. Explore a botanical garden. [Seasonal] [Weather] [Opening hours]
+260. Visit a pet café. [Opening hours] [Reservation] [Budget]
+261. Attend an animal-shelter adoption event. [Schedule]
+262. Try indoor skydiving. [Reservation] [Budget]
+263. Ride a scenic cable car. [Weather] [Schedule] [Budget]
+264. Rent electric scooters for a city route. [Weather] [Budget]
+265. Visit a chocolate or coffee roastery. [Schedule] [Reservation] [Budget]
+266. Take a self-guided literary walk. [Daylight] [Weather]
+267. Visit a science center. [Opening hours] [Budget]
+268. Take a local history walk. [Daylight] [Weather]
+269. Attend an antiques auction. [Schedule] [Budget]
+270. Do an estate-sale treasure hunt. [Schedule] [Travel] [Budget]
+271. Visit a record store and choose albums for each other. [Opening hours] [Budget]
+272. Make a two-person newspaper about your relationship.
+273. Build a cardboard mini-city together. [Budget]
+274. Create a crossword about your relationship.
+275. Design a large sidewalk-chalk mural. [Weather] [Daylight]
+276. Do a one-color city challenge. [Daylight] [Weather]
+277. Create a couples’ bingo card and play it around town. [Daylight] [Weather]
+278. Have a reverse date where one person acts as the tourist guide. [Travel]
+279. Recreate a famous painting using household objects. [Budget]
+280. Have dinner while communicating only through translation apps. [Budget]
+281. Create a DIY shadow-puppet show.
+282. Build and race cardboard boats in a pool. [Seasonal] [Reservation] [Budget]
+283. Try indoor curling or shuffleboard. [Opening hours] [Reservation] [Budget]
+284. Attend a live podcast recording. [Schedule] [Reservation] [Budget]
+285. Watch planes from an airport viewing area. [Weather] [Opening hours]
+286. Create a night-photo route around illuminated landmarks. [Weather]
+287. Have a “$10 each” market challenge. [Budget]
+288. Make a scavenger hunt based on each other’s favorite things.
+289. Build a mini-golf course at home. [Budget]
+290. Rent costumes and do a themed photo walk. [Budget] [Weather] [Daylight]
+291. Have a silent-disco evening with headphones.
+292. Visit a local makers’ market. [Seasonal] [Schedule] [Budget]
+293. Take a street-art walk with a map. [Daylight] [Weather]
+294. Create a miniature diorama of your ideal date. [Budget]
+295. Visit a greenhouse or plant shop and choose one small plant. [Opening hours] [Budget]
+296. Create a no-spend date using only places within walking distance. [Weather]
+297. Attend a public library event. [Schedule]
+298. Attend a local film Q&A. [Schedule] [Budget]
+299. Try light-painting with phone flashlights. [Weather]
+300. Build a Rube Goldberg machine.

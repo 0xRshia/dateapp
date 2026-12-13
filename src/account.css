@@ -1,0 +1,115 @@
+#root:has(.account-screen, .loading) { padding-bottom: 0 }
+.loading { min-height: 100svh; display: grid; place-items: center }
+.account-screen {
+  width: min(86%, 1100px);
+  margin: auto;
+  padding: calc(env(safe-area-inset-top) + 32px) 0 calc(env(safe-area-inset-bottom) + 42px);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.account-layout {
+  width: 100%;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 48% 41%;
+  justify-content: space-between;
+  align-items: center;
+  padding: 55px 0 8svh;
+}
+.account-art { width: min(100%, 62svh); justify-self: center }
+.account-art > svg { width: 100%; overflow: visible }
+.account-screen h1 { font-size: clamp(38px, 4.4vw, 57px); margin-bottom: 30px }
+.account-screen input:not([type=checkbox]) { min-height: 54px }
+.account-screen .btn { font: 400 22px/1.2 var(--display); min-height: 55px; margin-top: 6px }
+.account-screen .error { margin: 0; border-radius: 12px }
+.account-switch { text-align: center; margin-top: 26px }
+.text-link { text-decoration: underline; text-underline-offset: 4px; padding: 6px 3px }
+.setup, .profile { display: grid; gap: 14px; overflow-wrap: anywhere }
+.setup .import { background: #ffecb6; padding: 14px; border-radius: 12px; display: flex; gap: 12px; cursor: pointer }
+.import small { display: block; margin-top: 5px }
+.profile strong { font-size: 21px }
+.partner {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  padding: 18px;
+  background: #ffe4ed;
+  border: var(--line);
+  border-radius: 18px;
+}
+.partner.connected { background: #f0e9ff }
+.partner h3 { font-size: 22px }
+.partner h3 svg { margin-right: 8px; fill: var(--pink); vertical-align: -3px }
+.partner p { font-size: 15px; color: var(--ink) }
+.partner form { gap: 12px }
+.partner small { text-align: center; font-size: 13px }
+.invitation { display: grid; text-align: center; gap: 8px; border-block: 1px solid #d6abbc; padding-block: 13px }
+.partner-actions { display: flex; gap: 12px; flex-wrap: wrap }
+.partner-actions .btn { flex: 1 1 auto; padding-inline: 10px }
+.account-actions { display: flex; gap: 15px; align-items: center }
+.avatar {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  background: #c4afff;
+  border: var(--line);
+  box-shadow: 2px 2px var(--ink);
+  border-radius: 50%;
+  font: 400 22px var(--display);
+}
+.partner-badge {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: -5px;
+  right: -7px;
+  border: 2px solid;
+  border-radius: 50%;
+  background: var(--sun);
+  width: 21px;
+  height: 21px;
+  font: 850 12px 'DM Sans Variable', sans-serif;
+}
+.partner-badge:has(svg) { background: var(--paper) }
+.partner-badge[data-connected=true] { background: var(--pink) }
+.partner-badge[data-connected=true] svg { fill: currentColor }
+.sync-message {
+  position: fixed;
+  bottom: calc(var(--bottom) + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: white;
+  padding: 6px 13px;
+  border-radius: 12px;
+  font-size: 14px;
+  width: max-content;
+  max-width: 90%;
+  z-index: 3;
+}
+@media (max-width: 1030px) {
+  .account-actions { gap: 10px }
+  nav .wide-label { display: none }
+  nav .short-label { display: inline }
+}
+@media (max-width: 800px) {
+  .account-screen {
+    width: min(88%, 420px);
+    padding-block: calc(20px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-bottom));
+  }
+  .account-layout { display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 25px 0 0 }
+  .account-layout section { width: 100% }
+  .account-art { width: clamp(115px, 26svh, 245px) }
+  .account-screen h1 { text-align: center; font-size: 35px; margin-bottom: 22px }
+  .account-screen input:not([type=checkbox]) { min-height: 48px }
+  .account-screen .btn { font-size: 20px; min-height: 49px }
+  .account-switch { margin-top: 18px; font-size: 15px }
+  .avatar { width: 39px; height: 39px; font-size: 19px }
+}
+@media (max-width: 365px) {
+  .account-actions .add { padding-inline: 9px }
+  .top-inner .brand { font-size: 24px }
+  .top-inner .brand img { width: 30px; height: 30px }
+}
