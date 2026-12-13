@@ -6,7 +6,7 @@ import Icon from './Icon'
 import Timeline from './Timeline'
 import './planner.css'
 
-function PlanForm({ day, initial, saved, onSave, onDelete, close }) {
+export function PlanForm({ day, initial, saved, onSave, onDelete, close }) {
   const [name, setName] = useState(initial.name ?? '')
   const [description, setDescription] = useState(initial.description ?? '')
   const [start, setStart] = useState(time(initial.start ?? 1080))
@@ -158,7 +158,7 @@ export default function Planner({ plans, saved, save, notify, modal, show, close
   }
 
   return (
-    <main className="page planner">
+    <main id="content" tabIndex={-1} className="page planner">
       <div className="page-heading">
         <h1>Date planner</h1>
         <DayNavigation day={day} selectDay={selectDay}/>

@@ -174,7 +174,7 @@ export default function Picker({ ideas, pool, saved, history, modal, show, close
   }
 
   return (
-    <main className="picker">
+    <main id="content" tabIndex={-1} className="picker">
       <Wheel angle={angle} spinning={spinning} onSpin={spin} onStop={stop} disabled={disabled}/>
       <div className="intro">
         <h1>Date roulette<svg viewBox="0 0 46 48" aria-hidden="true">

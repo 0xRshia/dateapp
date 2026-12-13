@@ -13,8 +13,10 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/caprasimo": "^5.3.1",
+    "@js-temporal/polyfill": "^0.5.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

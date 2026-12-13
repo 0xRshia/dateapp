@@ -91,7 +91,7 @@ export default function Places({ places, modal, show, close, save, notify }) {
   }
 
   return (
-    <main className="page places">
+    <main id="content" tabIndex={-1} className="page places">
       <div className="page-heading">
         <h1>Restaurants &amp; cafés</h1>
         {!!places.length && (

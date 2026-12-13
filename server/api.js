@@ -46,7 +46,19 @@ function loginLimit() {
 }
 
 export function createApi({ filename, origin }) {
-  const accounts = openAccounts(filename)
+  const accounts = openAccounts(filename, origin)
+  const deliver = () => accounts.deliver().catch(error => console.error('Push queue error', error.name))
+  function tick() {
+    try {
+      accounts.schedule()
+      deliver()
+    } catch (error) {
+      console.error('Reminder scheduler error', error.name)
+    }
+  }
+  tick()
+  const timer = setInterval(tick, 30_000)
+  timer.unref()
   const limit = loginLimit()
   let hashing = 0
   const cookieName = origin ? '__Host-datepop' : 'datepop-dev'
@@ -65,7 +77,20 @@ export function createApi({ filename, origin }) {
       }
       return send(res, 200, account)
     }
-    const match = req.url.match(/^\/api\/(register|login|logout|setup|changes|partner)$/)
+    if (req.method === 'GET') {
+      const resource = req.url.match(/^\/api\/(catalog|photos)(?:\/([a-f0-9]{32})(?:\?before=(\d{1,15}))?)?$/)
+      if (resource) {
+        const [, name, id, before] = resource
+        const result = accounts.readCatalog(token, name, id, before && Number(before))
+        if (name === 'catalog') return send(res, 200, result)
+        res.writeHead(200, {
+          'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff',
+          'Cache-Control': 'private, no-store', 'Content-Security-Policy': "default-src 'none'; sandbox",
+        })
+        return res.end(result)
+      }
+    }
+    const match = req.url.match(/^\/api\/(register|login|logout|setup|avatar|changes|partner|catalog|calendar|notifications)$/)
     if (req.method !== 'POST' || !match) throw new RequestError(404, 'Unknown endpoint.')
     const expected = origin || 'http://' + req.headers.host
     if (req.headers.origin !== expected || req.headers['content-type']?.split(';')[0] !== 'application/json') {
@@ -89,15 +114,21 @@ export function createApi({ filename, origin }) {
     }
 
     if (!token) throw new RequestError(401, 'Please log in again.')
-    const body = await readJson(req, action === 'partner' ? 4096 : 5 * 1024 * 1024)
+    const body = await readJson(req, ['changes', 'setup', 'catalog'].includes(action) ? 5 * 1024 * 1024 : 8192)
     if (action === 'partner' && body.action === 'invite') limit('invite:' + token)
+    if (action === 'notifications' && body.action === 'miss') limit('miss:' + token)
+    if (action === 'catalog' && body.action === 'comment') limit('comment:' + token)
     const account = accounts.changeAccount(token, action, body)
     if (action === 'logout') res.setHeader('Set-Cookie', cookie('', 0))
     send(res, 200, account)
+    deliver()
   }
 
   return {
-    close: accounts.close,
+    close() {
+      clearInterval(timer)
+      accounts.close()
+    },
     handler(req, res) {
       handle(req, res).catch(error => {
         if (error instanceof PartnerError) return send(res, 409, { error: error.message })

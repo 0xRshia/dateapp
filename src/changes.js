@@ -1,4 +1,5 @@
 import { instagramUrl } from './ideas.js'
+import { isDate } from './calendar.js'
 
 export class InvalidData extends Error {}
 
@@ -30,15 +31,30 @@ function idea(item) {
 function plan(item) {
   requireValid(item)
   const { date, start, end, done } = item
-  requireValid(typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= '0001-01-01')
-  const day = new Date(date)
-  requireValid(Number.isFinite(day.getTime()) && day.toISOString().startsWith(date))
+  requireValid(isDate(date))
   requireValid(Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end <= 1440 && start < end)
   requireValid(typeof done === 'boolean')
   return {
     id: recordId(item.id), name: text(item.name, 150, true),
     description: text(item.description, 2000), date, start, end, done,
   }
+}
+
+function calendarEvent(item) {
+  requireValid(item && isDate(item.date) && typeof item.yearly === 'boolean')
+  return {
+    id: recordId(item.id), name: text(item.name, 150, true),
+    description: text(item.description, 2000), date: item.date, yearly: item.yearly,
+  }
+}
+
+function specialDates(change, username, partner) {
+  const { anniversary, birthday, partnerBirthday } = change
+  for (const date of [anniversary, birthday, partnerBirthday]) requireValid(date === '' || isDate(date))
+  const birthdays = []
+  if (birthday) birthdays.push({ username, date: birthday })
+  if (partnerBirthday) birthdays.push({ username: partner?.username ?? '', date: partnerBirthday })
+  return { anniversary, birthdays }
 }
 
 function place(item) {
@@ -109,7 +125,7 @@ function recordPick(data, change, username, result) {
 }
 
 // Apply the same record-level edit to a cached copy and to the latest SQLite data.
-export function applyChange(data, change, starter, username) {
+export function applyChange(data, change, starter, username, partner) {
   requireValid(change && typeof change === 'object')
   switch (change.type) {
     case 'idea':
@@ -132,6 +148,17 @@ export function applyChange(data, change, starter, username) {
       return { ...data, plans: put(data.plans, plan(change.item)) }
     case 'place':
       return { ...data, places: put(data.places, place(change.item)) }
+    case 'saveSpot': {
+      const id = recordId(change.id)
+      requireValid(typeof change.saved === 'boolean')
+      const savedSpots = (data.savedSpots ?? []).filter(entry => entry !== id)
+      if (change.saved) savedSpots.unshift(id)
+      return { ...data, savedSpots }
+    }
+    case 'specialDates':
+      return { ...data, specialDates: specialDates(change, username, partner) }
+    case 'event':
+      return { ...data, events: put(data.events ?? [], calendarEvent(change.item)) }
     case 'complete': {
       const id = recordId(change.id)
       requireValid(typeof change.done === 'boolean')
@@ -139,10 +166,11 @@ export function applyChange(data, change, starter, username) {
       return { ...data, plans }
     }
     case 'deletePlan':
+    case 'deleteEvent':
     case 'deletePlace': {
       const id = recordId(change.id)
-      const list = change.type === 'deletePlan' ? 'plans' : 'places'
-      return { ...data, [list]: data[list].filter(item => item.id !== id) }
+      const list = { deletePlan: 'plans', deletePlace: 'places', deleteEvent: 'events' }[change.type]
+      return { ...data, [list]: (data[list] ?? []).filter(item => item.id !== id) }
     }
     default:
       throw new InvalidData('Unrecognized edit. Reload the app and try again.')

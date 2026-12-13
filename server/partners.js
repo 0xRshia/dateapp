@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { withHistory } from '../src/changes.js'
+import { mergeSpecialDates } from '../src/calendar.js'
 
 const inviteLifetime = 24 * 60 * 60 * 1000
 
@@ -8,7 +9,9 @@ function combine(first, second) {
   return [...first, ...second.filter(item => !ids.has(item.id))]
 }
 
-function mergeData(left, right) {
+function mergeData(account, other) {
+  const left = account.data
+  const right = other.data
   const decisions = { ...left.decisions, ...right.decisions }
   for (const [id, value] of Object.entries(left.decisions)) {
     if (value === 'saved') decisions[id] = value
@@ -18,6 +21,10 @@ function mergeData(left, right) {
     ideas: combine(left.ideas, right.ideas),
     places: combine(left.places, right.places),
     plans: combine(left.plans, right.plans),
+    events: combine(left.events ?? [], right.events ?? []),
+    savedSpots: [...new Set([...(left.savedSpots ?? []), ...(right.savedSpots ?? [])])],
+    specialDates: mergeSpecialDates(account, other),
+    calendarPrompt: left.calendarPrompt ?? right.calendarPrompt,
     history: combine(left.history ?? [], right.history ?? []).sort((a, b) => b.at - a.at),
   }
 }
@@ -38,7 +45,7 @@ export function createPartners(db) {
     CREATE UNIQUE INDEX IF NOT EXISTS connected_recipient ON partners(recipient) WHERE connected = 1;
   `)
   const relationships = db.prepare(`
-    SELECT p.id, other.username, p.sender = ? AS outgoing, p.connected
+    SELECT p.id, other.username, other.avatar, p.sender = ? AS outgoing, p.connected
     FROM partners p
     JOIN users other ON other.id = CASE WHEN p.sender = ? THEN p.recipient ELSE p.sender END
     WHERE (p.sender = ? OR p.recipient = ?) AND (p.connected OR p.created_at > ?)
@@ -49,9 +56,9 @@ export function createPartners(db) {
     const rows = relationships.all(id, id, id, id, Date.now() - inviteLifetime)
     const partner = rows.find(row => row.connected)
     return {
-      partner: partner ? { id: partner.id, username: partner.username } : null,
+      partner: partner ? { id: partner.id, username: partner.username, avatar: partner.avatar } : null,
       invites: rows.filter(row => !row.connected).map(row => ({
-        id: row.id, username: row.username, outgoing: Boolean(row.outgoing),
+        id: row.id, username: row.username, avatar: row.avatar, outgoing: Boolean(row.outgoing),
       })),
     }
   }
@@ -108,7 +115,9 @@ export function createPartners(db) {
       WHERE p.id = ? AND p.recipient = ? AND p.connected = 0
     `).get(id, account.id)
     if (!other || status(other.id).partner) throw new PartnerError('This invitation is no longer available.')
-    const merged = mergeData(account.data, withHistory(JSON.parse(other.data), request.username))
+    const merged = mergeData(account, {
+      username: request.username, data: withHistory(JSON.parse(other.data), request.username),
+    })
     db.prepare('UPDATE partners SET connected = 1 WHERE id = ?').run(id)
     db.prepare(`
       DELETE FROM partners WHERE connected = 0 AND (sender IN (?, ?) OR recipient IN (?, ?))

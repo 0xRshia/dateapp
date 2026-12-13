@@ -3,12 +3,65 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+import { DatabaseSync } from 'node:sqlite'
 import { openAccounts } from '../server/database.js'
 import { PartnerError } from '../server/partners.js'
 import { InvalidData } from '../src/changes.js'
+import { avatars } from '../src/avatars.js'
 
 const id = () => crypto.randomUUID().replaceAll('-', '')
-const credentials = () => ({ username: 'date-' + id().slice(0, 10), password: crypto.randomUUID() })
+const credentials = () => ({ username: 'date-' + id().slice(0, 10), password: crypto.randomUUID(), avatar: 'fox' })
+
+test('registration and profile changes require a catalog avatar and only affect the signed-in user', async t => {
+  const db = openAccounts(':memory:')
+  t.after(() => db.close())
+  const { username, password } = credentials()
+  await assert.rejects(db.authenticate({ username, password }, true), { status: 400 })
+  await assert.rejects(db.authenticate({ username, password, avatar: '../cherries' }, true), { status: 400 })
+  const { token, account } = await db.authenticate({ username, password, avatar: 'panda' }, true)
+  assert.equal(account.avatar, 'panda')
+  const accountId = account.id
+  const before = db.changeAccount(token, 'setup', { accountId, starter: false })
+  const other = await db.authenticate(credentials(), true)
+  assert.throws(() => db.changeAccount(other.token, 'avatar', { accountId, avatar: 'bee' }), { status: 401 })
+  assert.throws(() => db.changeAccount(token, 'avatar', { accountId, avatar: ['cat'] }), { status: 400 })
+  assert.equal(db.session(token).avatar, 'panda')
+  const after = db.changeAccount(token, 'avatar', { accountId, avatar: 'lion' })
+  assert.notEqual(after.version, before.version)
+  assert.equal((await db.authenticate({ username, password }, false)).account.avatar, 'lion')
+  assert.equal(db.session(other.token).avatar, 'fox')
+})
+
+test('upgrading an existing database assigns avatars once, including accounts still in setup', async t => {
+  const directory = mkdtempSync(join(tmpdir(), 'datepop-avatars-'))
+  const filename = join(directory, 'accounts.sqlite')
+  let db = openAccounts(filename)
+  t.after(() => {
+    db.close()
+    rmSync(directory, { recursive: true })
+  })
+  const first = await db.authenticate(credentials(), true)
+  const second = await db.authenticate(credentials(), true)
+  const accountId = first.account.id
+  const before = db.changeAccount(first.token, 'setup', { accountId, starter: true })
+  db.close()
+  // Recreate the previous schema while keeping real credentials, sessions and saved data.
+  const legacy = new DatabaseSync(filename)
+  legacy.exec('ALTER TABLE users DROP COLUMN avatar')
+  legacy.close()
+  db = openAccounts(filename)
+  const assigned = db.session(first.token)
+  const pending = db.session(second.token)
+  assert.ok(avatars.includes(assigned.avatar))
+  assert.ok(avatars.includes(pending.avatar))
+  assert.deepEqual(assigned.data, before.data)
+  assert.equal(pending.starter, null)
+  const changed = db.changeAccount(first.token, 'avatar', { accountId, avatar: 'frog' })
+  db.close()
+  db = openAccounts(filename)
+  assert.deepEqual(db.session(first.token), changed)
+  assert.deepEqual(db.session(second.token), pending)
+})
 
 test('SQLite persists profiles, isolates accounts and sessions, and commits each edit once', async t => {
   const directory = mkdtempSync(join(tmpdir(), 'datepop-test-'))
@@ -73,7 +126,7 @@ test('only an invited partner can merge, share and disconnect two accounts', asy
     const post = (action, body) => db.changeAccount(token, action, { accountId: account.id, ...body })
     post('setup', { starter: true })
     return {
-      username: account.username,
+      username: account.username, avatar: avatar => post('avatar', { avatar }),
       read: () => db.session(token),
       edit: (...changes) => post('changes', { changes }),
       invite: username => post('partner', { action: 'invite', username }),
@@ -98,7 +151,7 @@ test('only an invited partner can merge, share and disconnect two accounts', asy
   const before = b.read().version
   const request = a.invite(b.username.toUpperCase()).invites[0]
   assert.notEqual(b.read().version, before)
-  assert.deepEqual(b.read().invites, [{ id: request.id, username: a.username, outgoing: false }])
+  assert.deepEqual(b.read().invites, [{ id: request.id, username: a.username, avatar: 'fox', outgoing: false }])
   assert.throws(() => a.respond('accept', request.id), PartnerError)
   assert.throws(() => b.invite(a.username), PartnerError)
   assert.throws(() => c.respond('accept', request.id), PartnerError)
@@ -113,6 +166,10 @@ test('only an invited partner can merge, share and disconnect two accounts', asy
   const shared = a.read()
   assert.equal(shared.partner.username, b.username)
   assert.equal(b.read().partner.username, a.username)
+  b.avatar('owl')
+  assert.equal(a.read().avatar, 'fox')
+  assert.equal(a.read().partner.avatar, 'owl')
+  assert.notEqual(a.read().version, shared.version)
   assert.deepEqual(shared.data, b.read().data)
   assert.deepEqual(shared.data.places, [place])
   assert.deepEqual(shared.data.plans, [plan])

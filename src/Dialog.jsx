@@ -14,7 +14,10 @@ export default function Dialog({ title, children, onClose, className = '' }) {
 
   return (
     <dialog ref={ref} aria-label={title} className={className}
-      onCancel={onClose} onClick={event => {
+      onCancel={event => {
+        event.preventDefault()
+        onClose()
+      }} onClick={event => {
         if (event.target === event.currentTarget) onClose()
       }}>
       <div className="dialog-content">

@@ -1,10 +1,14 @@
 #root:has(.account-screen, .loading) { padding-bottom: 0 }
 .loading { min-height: 100svh; display: grid; place-items: center }
-.account-screen {
-  width: min(86%, 1100px);
+.account-screen .wrap {
+  width: min(89%, 1240px);
   margin: auto;
   padding: calc(env(safe-area-inset-top) + 32px) 0 calc(env(safe-area-inset-bottom) + 42px);
   min-height: 100svh;
+  display: flex;
+}
+.account-screen .hero-text {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -13,23 +17,31 @@
   width: 100%;
   flex: 1;
   display: grid;
-  grid-template-columns: 48% 41%;
+  grid-template-columns: calc((100% + 24px) * 5 / 12 - 24px) calc(50% - 12px);
   justify-content: space-between;
-  align-items: center;
+  align-content: center;
+  align-items: start;
   padding: 55px 0 8svh;
 }
-.account-art { width: min(100%, 62svh); justify-self: center }
-.account-art > svg { width: 100%; overflow: visible }
+.account-art { width: 100%; text-align: center }
+.account-art > svg { width: min(100%, 62svh); overflow: visible }
 .account-screen h1 { font-size: clamp(38px, 4.4vw, 57px); margin-bottom: 30px }
-.account-screen input:not([type=checkbox]) { min-height: 54px }
+.account-screen input:not([type=checkbox], [type=radio]) { min-height: 54px }
 .account-screen .btn { font: 400 22px/1.2 var(--display); min-height: 55px; margin-top: 6px }
-.account-screen .error { margin: 0; border-radius: 12px }
-.account-switch { text-align: center; margin-top: 26px }
+.account-screen .error { margin: 0 0 12px; border-radius: 12px }
+.credentials > div > label + label { margin-top: 18px }
+.credentials .btn { width: 100% }
+.account-switch { margin-top: 22px }
+.account-switch button { min-height: 44px }
 .text-link { text-decoration: underline; text-underline-offset: 4px; padding: 6px 3px }
 .setup, .profile { display: grid; gap: 14px; overflow-wrap: anywhere }
 .setup .import { background: #ffecb6; padding: 14px; border-radius: 12px; display: flex; gap: 12px; cursor: pointer }
 .import small { display: block; margin-top: 5px }
 .profile strong { font-size: 21px }
+.profile-heading { display: flex; align-items: center; gap: 14px }
+.profile-heading > div { display: flex; align-items: center; flex-wrap: wrap; column-gap: 12px }
+.profile-heading .text-link { padding-inline: 0; font-size: 15px }
+.profile-heading p { font-size: 14px; width: 100% }
 .partner {
   display: grid;
   min-width: 0;
@@ -39,7 +51,7 @@
   border: var(--line);
   border-radius: 18px;
 }
-.partner.connected { background: #f0e9ff }
+.partner.connected { background: #def6eb }
 .partner h3 { font-size: 22px }
 .partner h3 svg { margin-right: 8px; fill: var(--pink); vertical-align: -3px }
 .partner p { font-size: 15px; color: var(--ink) }
@@ -48,12 +60,67 @@
 .invitation { display: grid; text-align: center; gap: 8px; border-block: 1px solid #d6abbc; padding-block: 13px }
 .partner-actions { display: flex; gap: 12px; flex-wrap: wrap }
 .partner-actions .btn { flex: 1 1 auto; padding-inline: 10px }
-.account-actions { display: flex; gap: 15px; align-items: center }
+.account-actions { display: flex; gap: 10px; align-items: center; flex: none; white-space: nowrap }
+.portrait { vertical-align: middle; flex: none; border: 2px solid var(--ink); border-radius: 50% }
+.partner .portrait, .comments .portrait { margin-right: 8px }
+.avatar .portrait { width: 100%; height: 100%; border: 0; display: block }
+.avatar-picker { border: 0; padding: 0; margin: 0; min-width: 0 }
+.avatar-picker legend {
+  font: 400 21px/1.2 var(--display);
+  letter-spacing: -.025em;
+  margin-bottom: 14px;
+  padding: 0;
+}
+.avatar-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px }
+.avatar-grid label { position: relative; border-radius: 50%; display: block }
+.avatar-grid .portrait { display: block; width: 100%; height: auto }
+.avatar-grid input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.avatar-grid svg {
+  display: none;
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  background: var(--sun);
+  border: 2px solid;
+  border-radius: 50%;
+  stroke-width: 3.5;
+  pointer-events: none;
+}
+.avatar-grid input:checked + .portrait { box-shadow: 0 0 0 4px var(--pink) }
+.avatar-grid input:checked ~ svg { display: block }
+.avatar-grid input:focus-visible + .portrait { outline: 3px solid #6b47bf; outline-offset: 3px }
+@media (hover: hover) {
+  .avatar-grid input:enabled:hover + .portrait { box-shadow: 0 0 0 4px var(--sun) }
+}
+@media (min-width: 801px) {
+  .registration {
+    grid-column: 1 / -1;
+    grid-template-columns: inherit;
+    justify-content: space-between;
+    align-items: start;
+  }
+  .registration > div:first-child { align-self: end }
+  .registration .avatar-picker {
+    grid-area: 1 / 2 / 3;
+    place-self: center;
+    width: min(100%, 460px);
+  }
+  .registration legend { font-size: 27px; margin-bottom: 20px }
+  .registration .avatar-grid { gap: clamp(12px, 1.4vw, 18px) }
+}
 .avatar {
   position: relative;
   width: 44px;
   height: 44px;
-  background: #c4afff;
+  background: #afe4d8;
   border: var(--line);
   box-shadow: 2px 2px var(--ink);
   border-radius: 50%;
@@ -89,27 +156,39 @@
   max-width: 90%;
   z-index: 3;
 }
-@media (max-width: 1030px) {
-  .account-actions { gap: 10px }
-  nav .wide-label { display: none }
-  nav .short-label { display: inline }
-}
 @media (max-width: 800px) {
-  .account-screen {
+  .account-screen .wrap {
     width: min(88%, 420px);
     padding-block: calc(20px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-bottom));
   }
-  .account-layout { display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 25px 0 0 }
-  .account-layout section { width: 100% }
-  .account-art { width: clamp(115px, 26svh, 245px) }
+  .account-layout { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; padding: 25px 0 0 }
+  .account-layout .credentials { width: 100% }
+  .account-art { order: -1; width: clamp(115px, 26svh, 245px) }
   .account-screen h1 { text-align: center; font-size: 35px; margin-bottom: 22px }
-  .account-screen input:not([type=checkbox]) { min-height: 48px }
+  .account-screen input:not([type=checkbox], [type=radio]) { min-height: 48px }
   .account-screen .btn { font-size: 20px; min-height: 49px }
-  .account-switch { margin-top: 18px; font-size: 15px }
-  .avatar { width: 39px; height: 39px; font-size: 19px }
+  .account-switch { margin-top: 12px; font-size: 15px; text-align: center }
+  .avatar { font-size: 19px }
+  .registration { gap: 16px }
+  .registration > div > label + label { margin-top: 12px }
+  .registration legend { font-size: 18px; margin-bottom: 12px }
 }
-@media (max-width: 365px) {
-  .account-actions .add { padding-inline: 9px }
-  .top-inner .brand { font-size: 24px }
-  .top-inner .brand img { width: 30px; height: 30px }
+.account-screen h1:has(+ .account-lead) { margin-bottom: 12px }
+.account-lead { margin-bottom: 24px; font-size: 17px }
+@media (max-width: 800px) {
+  .account-lead { font-size: 16px; text-align: center; margin-bottom: 16px }
 }
+@media (max-width: 800px) and (max-height: 800px) {
+  .account-art { width: clamp(100px, 100svh - 568px, 170px) }
+  .account-layout { gap: 12px; padding-top: 16px }
+  .account-layout .credentials h1 { font-size: 30px }
+  .account-screen .brand { font-size: 26px }
+  .account-screen .brand img { width: 30px; height: 30px }
+}
+@media (max-width: 800px) and (max-height: 720px) {
+  .account-layout .registration h1 { margin-bottom: 12px }
+  .registration { gap: 12px }
+  .registration .avatar-picker { width: min(100%, 294px); justify-self: center }
+}
+
+.form-status:empty { display: none }

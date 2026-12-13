@@ -1,4 +1,10 @@
 const paths = {
+  bell: <path d="M5 10a7 7 0 0 1 14 0c0 3 1 5 2 7H3c1-2 2-4 2-7Zm5 10a2.5 2.5 0 0 0 4 0M12 2v1"/>,
+  month: <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h.1m4 0h.1m4 0h.1M8 17.5h.1m4 0h.1"/></>,
+  compass: <><circle cx="12" cy="12" r="10"/><path d="m17 7-3 7-7 3 3-7Z"/></>,
+  pin: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
+  comment: <path d="M21 11a9 9 0 0 1-9 9 10 10 0 0 1-4-1l-5 2 1.5-5A9 9 0 1 1 21 11Z"/>,
+  like: <path d="M7 10v11H3V10h4l4-5V2c4 0 4 3 3 7h5a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7"/>,
   wheel: <><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2.3"/><path d="M12 2v7m0 6v7M2 12h7m6 0h7M5 5l5 5m4 4 5 5M5 19l5-5m4-4 5-5"/></>,
   calendar: <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18m-13 5 3 3 5-5"/></>,
   food: <path d="M3 3v5a4 4 0 0 0 8 0V3M7 3v18m13 0V3c-3 0-5 5-5 11h5"/>,

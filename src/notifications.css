@@ -1,0 +1,16 @@
+.intro-partner, .inbox, .push-settings { display: grid; gap: 16px; overflow-wrap: anywhere }
+.welcome-art { text-align: center; padding-bottom: 16px }
+.push-settings { text-align: center }
+.push-settings p { color: var(--ink) }
+.inbox .push-settings { border-top: 1px solid #d6cec5; padding-top: 20px }
+.inbox > .text-link { justify-self: end; font-size: 15px }
+.miss { display: flex; padding: 18px 12px; align-items: center; justify-content: center; gap: 14px; background: #ffe4ed; border-radius: 16px }
+.miss > div { text-align: center }
+.miss p { margin-top: 12px; font-size: 14px }
+.alerts { padding: 0; list-style: none }
+.alerts li { padding: 12px 0 12px 20px; position: relative }
+.alerts li + li { border-top: 1px solid #dfd6c9 }
+.alerts li p { margin-block: 4px; color: var(--ink) }
+.alerts .unread { top: 19px; left: 0 }
+.inbox-button { position: relative }
+.unread { display: block; position: absolute; top: 5px; right: 7px; width: 11px; height: 11px; background: var(--pink); border: 2px solid; border-radius: 50% }

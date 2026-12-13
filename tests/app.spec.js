@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { skipIntro } from './setup.js'
 
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 const dialog = page => page.getByRole('dialog')
@@ -8,8 +9,10 @@ test.beforeEach(async ({ page }) => {
   await button(page, 'Create account').click()
   await page.getByLabel('Username').fill('dates-' + crypto.randomUUID().slice(-12))
   await page.getByLabel('Password').fill(crypto.randomUUID())
+  await page.getByRole('radio', { name: 'Bee' }).check()
   await button(page, 'Create account').click()
   await button(page, 'Use 300 ideas').click()
+  await skipIntro(page)
   await expect(page.locator('.picker')).toBeVisible()
 })
 
@@ -135,7 +138,19 @@ test('places validate Instagram links, persist, filter and pick', async ({ page 
 test('a returning visitor can open and update the app offline', async ({ page, context }) => {
   await page.goto('/')
   await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  await page.getByRole('link', { name: 'Calendar' }).click()
+  await button(page, 'Skip for now').click()
   await context.setOffline(true)
+  await button(page, 'Add event').click()
+  await page.getByLabel('Event name').fill('Workshop')
+  await button(page, 'Save event').click()
+  await page.reload()
+  await page.locator('.agenda').getByRole('button', { name: /Workshop/ }).click()
+  await button(page, 'Delete').click()
+  await expect(page.locator('.agenda')).not.toContainText('Workshop')
+  await button(page, 'Undo').click()
+  await expect(page.locator('.agenda')).toContainText('Workshop')
+  await page.getByRole('link', { name: 'Date picker' }).click()
   await page.reload()
   await page.getByLabel('Category').selectOption('Entertainment')
   await button(page, 'Spin the wheel').click()
@@ -145,11 +160,13 @@ test('a returning visitor can open and update the app offline', async ({ page, c
   const reopened = await context.newPage()
   await reopened.goto('/')
   await expect(reopened.getByRole('button', { name: /Idea pool 299/ })).toBeVisible()
+  await expect(button(reopened, 'Your account').locator('img')).toHaveAttribute('src', '/avatars/bee.svg')
+  await expect.poll(() => button(reopened, 'Your account').locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
   await context.setOffline(false)
   await expect.poll(async () => {
     const account = await (await context.request.get('/api/session')).json()
-    return Object.values(account.data.decisions)
-  }).toEqual(['saved'])
+    return [Object.values(account.data.decisions), account.data.events.map(event => event.name)]
+  }).toEqual([['saved'], ['Workshop']])
 })
 
 test.describe('phone', () => {

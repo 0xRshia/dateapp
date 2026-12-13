@@ -15,7 +15,7 @@ export function legacyData() {
     Object.keys(data.decisions ?? {}).length) ? data : null
 }
 
-async function request(action, body, version) {
+export async function request(action, body, version) {
   const headers = body ? { 'Content-Type': 'application/json' } : {}
   if (version) headers['If-None-Match'] = '"' + version + '"'
   const response = await fetch('/api/' + action, {
@@ -78,7 +78,7 @@ export function useStore() {
     const sent = new Set(acknowledged.map(item => item.changeId))
     const pending = changes.filter(item => !sent.has(item.changeId))
     const data = pending.reduce((data, change) =>
-      applyChange(data, change, server.starter, server.username), server.data)
+      applyChange(data, change, server.starter, server.username, server.partner), server.data)
     publish({ ...server, data, pending })
     localStorage.removeItem(pendingKey)
   }
@@ -186,7 +186,7 @@ export function useStore() {
     setBusy(true)
     setError('')
     try {
-      await exclusive(async () => {
+      return await exclusive(async () => {
         if (action === 'logout' || action === 'partner') await flush()
         const result = await request(action, { ...fields, accountId: account?.id })
         accept(result)
@@ -194,6 +194,7 @@ export function useStore() {
         setOffline(false)
         setSyncError('')
         if (result) await flush()
+        return result
       })
     } catch (reason) {
       if (reason.status === 401 && account) accept(null)
@@ -211,7 +212,7 @@ export function useStore() {
         return false
       }
       const change = { ...edit, at: Date.now(), changeId: edit.changeId ?? newId() }
-      const data = applyChange(current.data, change, current.starter, current.username)
+      const data = applyChange(current.data, change, current.starter, current.username, current.partner)
       if (new Blob([JSON.stringify(data)]).size > 4 * 1024 * 1024) {
         setError('Your account has reached 4 MB. Remove some plans or places first.')
         return false

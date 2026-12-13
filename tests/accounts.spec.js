@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { skipIntro } from './setup.js'
 
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 const credentials = () => ({ username: 'date-' + crypto.randomUUID().slice(-12), password: crypto.randomUUID() })
@@ -8,6 +9,7 @@ async function signIn(page, user, register = false) {
   if (register) await button(page, 'Create account').click()
   await page.getByLabel('Username').fill(user.username)
   await page.getByLabel('Password').fill(user.password)
+  if (register) await page.getByRole('radio', { name: 'Fox' }).check()
   await button(page, register ? 'Create account' : 'Log in').click()
 }
 
@@ -17,7 +19,27 @@ async function signOut(page) {
   await expect(button(page, 'Log in')).toBeVisible()
 }
 
-test('empty pool is permanent, private and shared across an account’s devices', async ({ page, browser }) => {
+test('sign-up requires one of 20 distinct portraits and supports keyboard selection', async ({ page }) => {
+  const user = credentials()
+  await page.goto('/')
+  await button(page, 'Create account').click()
+  await page.getByLabel('Username').fill(user.username)
+  await page.getByLabel('Password').fill(user.password)
+  const choices = page.getByRole('group', { name: 'Choose your avatar' })
+  await expect(choices.getByRole('radio')).toHaveCount(20)
+  await expect.poll(() => choices.evaluate(group => new Set([...group.querySelectorAll('img')]
+    .filter(image => image.naturalWidth).map(image => image.src)).size)).toBe(20)
+  await button(page, 'Create account').click()
+  await expect(choices.getByRole('radio', { name: 'Cat' })).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(choices.getByRole('radio', { name: 'Frog' })).toBeChecked()
+  await page.setViewportSize({ width: 320, height: 568 })
+  await expect.poll(() => page.evaluate(() => document.body.scrollWidth)).toBe(320)
+  await button(page, 'Log in').click()
+  await expect(page.getByRole('radio')).toHaveCount(0)
+})
+
+test('avatar and starter choice persist across devices and stay separate between accounts', async ({ page, browser }) => {
   const first = credentials()
   const second = credentials()
   await signIn(page, first, true)
@@ -25,6 +47,21 @@ test('empty pool is permanent, private and shared across an account’s devices'
   await expect(button(page, 'Log in')).toBeVisible()
   await signIn(page, first)
   await button(page, 'Start empty').click()
+  await skipIntro(page)
+  const avatar = button(page, 'Your account').locator('img')
+  const choices = page.getByRole('group', { name: 'Choose your avatar' })
+  await expect(avatar).toHaveAttribute('src', '/avatars/fox.svg')
+  await button(page, 'Your account').click()
+  await button(page, 'Change avatar').click()
+  await expect(choices.getByRole('radio', { name: 'Fox' })).toBeChecked()
+  await choices.getByRole('radio', { name: 'Seal' }).check()
+  await button(page, 'Cancel').click()
+  await expect(avatar).toHaveAttribute('src', '/avatars/fox.svg')
+  await button(page, 'Change avatar').click()
+  await choices.getByRole('radio', { name: 'Raccoon' }).check()
+  await button(page, 'Save avatar').click()
+  await expect(avatar).toHaveAttribute('src', '/avatars/raccoon.svg')
+  await button(page, 'Close').click()
   await expect(button(page, 'Spin the wheel')).toBeDisabled()
   await button(page, 'Add idea').click()
   const form = page.getByRole('dialog')
@@ -36,11 +73,14 @@ test('empty pool is permanent, private and shared across an account’s devices'
 
   await signIn(page, second, true)
   await button(page, 'Use 300 ideas').click()
+  await skipIntro(page)
+  await expect(avatar).toHaveAttribute('src', '/avatars/fox.svg')
   await expect(button(page, 'Idea pool 300')).toBeVisible()
   await signOut(page)
   const elsewhere = await browser.newPage()
   try {
     await signIn(elsewhere, first)
+    await expect(button(elsewhere, 'Your account').locator('img')).toHaveAttribute('src', '/avatars/raccoon.svg')
     await button(elsewhere, 'Idea pool 1').click()
     await expect(elsewhere.getByRole('dialog')).toContainText('Rooftop stargazing')
   } finally {
@@ -61,11 +101,13 @@ test('old browser data moves only with consent', async ({ page }) => {
   await signIn(page, credentials(), true)
   await expect(page.getByRole('checkbox')).not.toBeChecked()
   await button(page, 'Start empty').click()
+  await skipIntro(page)
   await expect(button(page, 'Will do 0')).toBeVisible()
   await signOut(page)
   await signIn(page, credentials(), true)
   await page.getByRole('checkbox').check()
   await button(page, 'Use 300 ideas').click()
+  await skipIntro(page)
   await expect(button(page, 'Will do 1')).toBeVisible()
   await expect(button(page, 'Idea pool 299')).toBeVisible()
   await page.getByRole('link', { name: 'Restaurants & cafés' }).click()
@@ -83,6 +125,7 @@ test('two partners can link on a phone, share history and sync edits in both dir
   try {
     await signIn(page, a, true)
     await button(page, 'Start empty').click()
+    await skipIntro(page)
     await button(page, 'Add idea').click()
     const form = page.getByRole('dialog')
     await form.getByLabel('Name').fill('An evening on the pier')
@@ -92,6 +135,7 @@ test('two partners can link on a phone, share history and sync edits in both dir
     await button(page, 'Skip').click()
     await signIn(phone, b, true)
     await button(phone, 'Use 300 ideas').click()
+    await skipIntro(phone)
     await expect(button(phone, 'Idea pool 300')).toBeVisible()
 
     await button(page, 'Your account').click()
@@ -101,6 +145,7 @@ test('two partners can link on a phone, share history and sync edits in both dir
     await expect(phone.locator('.partner-badge')).toHaveText('1', sync)
     await button(phone, 'Your account').tap()
     await expect(phone.getByRole('dialog')).toContainText(a.username + ' invited you')
+    await expect(phone.locator('.invitation img')).toHaveAttribute('src', '/avatars/fox.svg')
     await button(phone, 'Accept & share').tap()
     await expect(phone.getByRole('dialog')).toContainText('Connected with ' + a.username)
     await expect(form).toContainText('Connected with ' + b.username, sync)
