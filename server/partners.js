@@ -18,6 +18,7 @@ function mergeData(account, other) {
   }
   return {
     decisions,
+    completedIdeas: [...new Set([...(left.completedIdeas ?? []), ...(right.completedIdeas ?? [])])],
     ideas: combine(left.ideas, right.ideas),
     places: combine(left.places, right.places),
     plans: combine(left.plans, right.plans),

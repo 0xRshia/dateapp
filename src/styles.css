@@ -32,12 +32,13 @@ p, small { color: var(--muted) }
 small { font-size: 14px; font-weight: 650 }
 button, select, input, textarea { font: inherit; color: inherit; margin: 0; min-width: 0 }
 button, a, select, input[type=checkbox] { cursor: pointer; touch-action: manipulation }
-button, a { color: inherit; font-weight: 750; text-decoration: none }
+button, a { color: inherit; font-weight: 750; text-decoration: none; -webkit-user-select: none; user-select: none }
 button { border: 0; padding: 0; background: none }
 button:disabled, select:disabled { cursor: default }
 button:disabled:not(.wheel, .spin) { opacity: .65 }
 button, a, .category-select { transition: background .15s, box-shadow .15s, transform .15s }
 :focus-visible { outline: 3px solid #6b47bf; outline-offset: 4px }
+:focus:not(:focus-visible), :root[data-pointer] :focus { outline: none }
 svg { flex: none; vertical-align: middle }
 .btn, .icon-btn, nav a, .brand, .library-links button, .toast {
   display: inline-flex;
@@ -261,6 +262,21 @@ input[type=checkbox] { accent-color: var(--ink); width: 21px; height: 21px; flex
 .idea-list li + li { border-top: 1px solid #e0d9ce }
 .idea-list small { display: block; margin-top: 3px }
 .idea-list p { font-size: 15px; margin: 6px 0 0 }
+.idea-info { flex: 1; min-width: 0 }
+.idea-actions, .pool-undo { display: flex; align-items: center; gap: 6px }
+.idea-actions .icon-btn { background: #ffe1eb }
+.idea-actions .danger { background: #ffebe3 }
+@media (hover: hover) {
+  .idea-actions .icon-btn:hover { background: #ffcadd }
+  .idea-actions .danger:hover { background: #ffcfc0 }
+}
+.idea-check { cursor: pointer; display: grid; place-items: center; min-width: 44px; min-height: 44px }
+.pool-undo {
+  margin-top: 12px; background: var(--ink); color: white; border-radius: 12px;
+  justify-content: space-between; font-size: 14px; padding: 2px 12px; overflow-wrap: anywhere;
+}
+.pool-undo button { color: var(--sun); min-height: 44px; padding-inline: 5px; flex: none }
+.done { text-decoration: line-through; opacity: .63 }
 .no-results { padding: 15px 0; text-align: center }
 
 @media (max-width: 1100px) {
@@ -324,6 +340,7 @@ input[type=checkbox] { accent-color: var(--ink); width: 21px; height: 21px; flex
   .dialog-content { padding: 20px 20px calc(25px + env(safe-area-inset-bottom)) }
   .dialog-heading h2 { font-size: 26px }
   .library { width: 100% }
+  .idea-list li { padding-right: 0; gap: 6px }
   .result .actions { flex-wrap: wrap }
   .result .btn { font-size: 15px; flex-direction: column; gap: 4px }
   .result h3 { font-size: 28px }

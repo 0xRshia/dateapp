@@ -1,51 +1,44 @@
 .month-layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); align-items: start; gap: 24px }
-.month-nav, .agenda-heading, .agenda-item, form .repeat { display: flex; align-items: center; gap: 10px }
-.month-nav { background: #ffe69d; padding: 14px 20px; border-bottom: var(--line); border-radius: 20px 20px 0 0 }
+.month > .month-nav { background: #ffe69d; padding: 14px 20px 16px; border-bottom: var(--line); border-radius: 20px 20px 0 0 }
 .month-nav .day-label { font: 400 clamp(22px, 2.4vw, 32px)/1.1 var(--display); letter-spacing: -.03em }
-.month-nav .today { margin: 0 0 0 auto; min-height: 44px }
-.month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 18px 22px 24px }
-.month-grid small { text-align: center; padding-bottom: 8px }
-.month-grid button {
-  position: relative; border-radius: 16px; height: clamp(62px, 8svh, 90px); font-size: 19px;
-  border: 2px solid transparent; font-variant-numeric: tabular-nums; padding-bottom: 8px;
-}
-.month-grid button.marked { background: #ffe1eb }
-.month-grid button[aria-current] { border-color: var(--ink) }
-.month-grid button[aria-pressed=true] { color: white; background: var(--ink) }
-.month-grid button :is(svg, .date-dot) { position: absolute; bottom: 8%; left: 50%; transform: translateX(-50%) }
-.month-grid .date-dot { width: 7px; height: 7px; border-radius: 50%; background: #16967d }
-.month-grid [aria-pressed=true] .date-dot { background: #88e7cf }
+.month-footer, .month-footer > span, .agenda-heading, .agenda-item, form .repeat { display: flex; align-items: center; gap: 10px }
+.month-footer { border-top: 1px solid #e0d9ce; padding: 12px 22px 16px; font-weight: 700; gap: 22px }
+.month-footer > span { gap: 6px }
+.month-footer .today { margin-left: auto }
 .agenda { padding: 20px 24px; min-width: 0 }
 .agenda-heading { justify-content: space-between; padding-bottom: 8px }
 .agenda h2 { font-size: 27px }
-.agenda h3 { margin-top: 20px; font-size: 21px }
+.agenda h3 { margin: 14px 0 6px; border-top: 1px solid #e0d9ce; padding-top: 20px; font-size: 21px }
 .agenda .icon-btn { background: var(--pink); border: var(--line) }
 .agenda-item { text-align: left; width: 100%; padding: 14px 0; gap: 14px; overflow-wrap: anywhere }
 .agenda-item small { display: block; margin-top: 3px }
-.agenda-item svg { margin-left: auto }
+.agenda-item svg:last-child { margin-left: auto }
 .agenda-item + .agenda-item { border-top: 1px solid #e0d9ce }
-.date-number { flex: none; text-align: center; min-width: 35px; border-radius: 10px; padding: 6px; background: #ffecb6 }
-.free-day { padding: 12px 0 }
+.plan-date svg:first-child { width: 36px; height: 36px; padding: 7px; border-radius: 10px; background: #c8ecdf }
+.date-number { flex: none; text-align: center; min-width: 36px; border-radius: 10px; padding: 6px; background: #ffecb6 }
+.free-day { padding: 8px 0 }
 @media (hover: hover) {
-  .month-grid button[aria-pressed=false]:hover { background: #ffedba }
-  button.agenda-item:hover strong { text-decoration: underline; text-underline-offset: 4px }
+  button.agenda-item:hover strong, .plan-date:hover time { text-decoration: underline; text-underline-offset: 4px }
+}
+@media (max-width: 1000px) {
+  .month-footer { font-size: 14px; padding-inline: 14px; gap: 14px }
 }
 @media (max-width: 800px) {
   .dates .page-heading { flex-direction: row; justify-content: space-between; gap: 6px }
   .dates .page-heading .btn { font-size: 14px; padding-inline: 10px; gap: 6px }
   .month-layout { grid-template-columns: minmax(0, 1fr); gap: 18px }
-  .month-nav { padding: 10px 8px; border-radius: 16px 16px 0 0; gap: 0 }
-  .month-nav .day-label { font-size: clamp(17px, 4.7vw, 23px); gap: 2px }
-  .month-nav .today { padding-inline: 10px; font-size: 14px }
-  .month-grid { padding: 12px 6px; gap: 3px 1px }
-  .month-grid button { height: clamp(44px, 12vw, 64px); border-radius: 12px; font-size: 16px }
-  .month-grid button :is(svg, .date-dot) { bottom: 1px }
-  .month-grid small { font-size: 13px; padding-bottom: 4px }
+  .month > .month-nav { padding: 10px 12px 12px; border-radius: 16px 16px 0 0; gap: 5px }
+  .month-nav .day-label { font-size: clamp(17px, 5vw, 25px); gap: 4px }
+  .month-footer { padding-block: 9px 12px }
   .agenda { padding: 14px 16px }
   .agenda h2 { font-size: 23px }
 }
+@media (max-width: 415px) {
+  .month-footer { font-size: 13px; gap: 10px; padding-inline: 10px }
+  .month-footer > span { gap: 4px }
+  .month-footer .today { padding-inline: 9px }
+}
 @media (max-width: 365px) {
-  .month-nav { padding-inline: 1px }
-  .month-nav .day-label svg, .dates .page-heading .btn svg { display: none }
-  .month-nav .today { margin-right: 5px; padding-inline: 6px }
+  .dates .page-heading .btn svg { display: none }
+  .month-footer { gap: 7px; font-size: 12px }
 }

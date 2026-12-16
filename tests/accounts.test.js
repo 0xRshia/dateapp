@@ -140,6 +140,8 @@ test('only an invited partner can merge, share and disconnect two accounts', asy
   const place = { id: id(), name: 'Brunch', type: 'Restaurant', instagram: '', description: '' }
   const choice = { id: 'seed-3', type: 'decision' }
   a.edit({ ...choice, value: 'saved', changeId: id() }, { type: 'plan', item: plan, changeId: id() })
+  const completeIdea = { type: 'completeIdea', id: choice.id, done: true }
+  a.edit({ ...completeIdea, changeId: id() })
   b.edit({ ...choice, value: 'deleted', changeId: id() }, { type: 'place', item: place, changeId: id() })
   assert.throws(() => a.invite(a.username), PartnerError)
   const canceled = a.invite(b.username).invites[0].id
@@ -174,6 +176,10 @@ test('only an invited partner can merge, share and disconnect two accounts', asy
   assert.deepEqual(shared.data.places, [place])
   assert.deepEqual(shared.data.plans, [plan])
   assert.deepEqual(shared.data.decisions, { 'seed-3': 'saved' })
+  assert.deepEqual(shared.data.completedIdeas, ['seed-3'])
+  b.edit({ ...completeIdea, done: false, changeId: id() })
+  assert.deepEqual(a.read().data.completedIdeas, [])
+  assert.throws(() => b.edit({ ...completeIdea, done: 'true', changeId: id() }), InvalidData)
   assert.equal(shared.data.history.length, 2)
 
   const spin = { type: 'spin', id: 'seed-1', changeId: id(), by: b.username }
@@ -199,4 +205,8 @@ test('only an invited partner can merge, share and disconnect two accounts', asy
   assert.equal(b.read().data.plans.length, 1)
   assert.equal(b.read().data.history.length, 3)
   assert.throws(() => a.respond('disconnect', request.id), PartnerError)
+  b.edit({ ...completeIdea, changeId: id() }, { ...choice, value: null, changeId: id() })
+  a.edit({ ...completeIdea, changeId: id() })
+  assert.deepEqual(a.read().data.completedIdeas, [])
+  assert.equal(a.read().data.decisions[choice.id], undefined)
 })

@@ -1,16 +1,23 @@
 import { test, expect } from '@playwright/test'
-import { skipIntro } from './setup.js'
+import { join } from 'node:path'
+import { openAccounts } from '../server/database.js'
+import { chooseDate, skipIntro } from './setup.js'
 
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 const dialog = page => page.getByRole('dialog')
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, context, baseURL }) => {
+  // Keep the shared preview's login allowance available for the registration and partner tests.
+  const accounts = openAccounts(join(process.env.DATEPOP_TEST_DIRECTORY, 'test.sqlite'))
+  try {
+    const { token } = await accounts.authenticate({
+      username: 'dates-' + crypto.randomUUID().slice(-12), password: crypto.randomUUID(), avatar: 'bee',
+    }, true)
+    await context.addCookies([{ name: 'datepop-dev', value: token, url: baseURL, httpOnly: true, sameSite: 'Lax' }])
+  } finally {
+    accounts.close()
+  }
   await page.goto('/')
-  await button(page, 'Create account').click()
-  await page.getByLabel('Username').fill('dates-' + crypto.randomUUID().slice(-12))
-  await page.getByLabel('Password').fill(crypto.randomUUID())
-  await page.getByRole('radio', { name: 'Bee' }).check()
-  await button(page, 'Create account').click()
   await button(page, 'Use 300 ideas').click()
   await skipIntro(page)
   await expect(page.locator('.picker')).toBeVisible()
@@ -52,6 +59,88 @@ test('a custom category can be skipped, saved, restored and deleted across reloa
   await page.getByLabel('Category').selectOption({ label: 'Poetry' })
   await expect(button(page, 'Spin the wheel')).toBeDisabled()
   await expect(page.getByRole('button', { name: /Idea pool 300/ })).toBeVisible()
+})
+
+test('delete or save from the pool and check off a Will do idea independently of plans', async ({ page }) => {
+  await button(page, 'Idea pool 300').click()
+  await page.getByLabel('Search ideas').fill('Go-kart racing')
+  const remove = button(page, 'Delete idea — Go-kart racing')
+  await remove.click()
+  await expect(remove).toHaveCount(0)
+  await button(dialog(page), 'Undo').click()
+  await remove.click()
+  await button(page, 'Close').click()
+  await page.reload()
+  await button(page, 'Idea pool 299').click()
+  await button(page, 'Will do — Escape room').click()
+  await button(page, 'Close').click()
+  await button(page, 'Will do 1').click()
+  const idea = page.getByLabel('Complete idea — Escape room')
+  await idea.check()
+  await button(page, 'Close').click()
+  await page.getByRole('link', { name: 'Date planner' }).click()
+  await page.reload()
+  await expect(idea).toBeChecked()
+  await button(page, 'Escape room').click()
+  await button(page, 'Save plan').click()
+  await expect(page.getByLabel('Complete Escape room')).not.toBeChecked()
+  await idea.uncheck()
+  await page.getByRole('link', { name: 'Date picker' }).click()
+  await button(page, 'Will do 1').click()
+  await expect(idea).not.toBeChecked()
+})
+
+test('calendar groups plans by date and opens that day in the planner', async ({ page }) => {
+  await page.getByRole('link', { name: 'Date planner' }).click()
+  await button(page, 'Add plan').click()
+  await page.getByLabel('Plan name').fill('Gallery visit')
+  await chooseDate(page, 'Date', '2028-02-29')
+  await button(page, 'Save plan').click()
+  await button(page, 'Add plan').click()
+  await page.getByLabel('Plan name').fill('Late dinner')
+  await page.getByLabel('Start time').fill('20:00')
+  await page.getByLabel('End time').fill('21:00')
+  await button(page, 'Save plan').click()
+  await button(page, 'Previous day').click()
+  await page.getByRole('link', { name: 'Calendar' }).click()
+  await button(page, 'Skip for now').click()
+  await expect(page.locator('.agenda .plan-date')).toHaveCount(1)
+  await expect(page.locator('.dates')).not.toContainText(/Gallery visit|Late dinner|20:00/)
+  await page.getByRole('link', { name: 'Open February 29, 2028 in planner' }).click()
+  await expect(button(page, 'Choose day')).toContainText('Feb 29, 2028')
+  await expect(page.locator('.block')).toHaveText([/Gallery visit/, /Late dinner/])
+  await expect(dialog(page)).toHaveCount(0)
+  await page.getByRole('link', { name: 'Calendar' }).click()
+  await button(page, 'Next month').click()
+  await expect(button(page, 'Go to date')).toContainText('March 2028')
+  await expect(page.locator('.agenda .plan-date')).toHaveCount(0)
+  await button(page, 'Previous month').click()
+  await button(page, 'February 29, 2028, Open in planner').click()
+  await expect(page.locator('.block')).toHaveCount(2)
+})
+
+test('pointer clicks hide outlines and the date grid supports keyboard navigation', async ({ page }) => {
+  await page.getByRole('link', { name: 'Date planner' }).click()
+  await button(page, 'Next day').click()
+  await expect(button(page, 'Next day')).toHaveCSS('outline-style', 'none')
+  await page.keyboard.press('Shift+Tab')
+  await expect(button(page, 'Choose day')).toBeFocused()
+  await expect(button(page, 'Choose day')).toHaveCSS('outline-style', 'solid')
+  await chooseDate(page, 'Choose day', '2028-03-01')
+  await button(page, 'Choose day').click()
+  await expect(page.locator('input[type=date]')).toHaveCount(0)
+  await button(dialog(page), 'March 1, 2028').press('ArrowLeft')
+  await expect(button(dialog(page), 'February 29, 2028')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(button(page, 'Choose day')).toContainText('Feb 29, 2028')
+  await expect(button(page, 'Choose day')).toBeFocused()
+  await button(page, 'Add plan').click()
+  await page.getByLabel('Plan name').click()
+  await expect(page.getByLabel('Plan name')).toHaveCSS('outline-style', 'none')
+  await button(page, 'Date').click()
+  await page.keyboard.press('Escape')
+  await expect(button(page, 'Date')).toBeFocused()
+  await expect(button(page, 'Date')).toContainText('February 29, 2028')
 })
 
 test('drag and type overlapping plans, check off, edit and move between days', async ({ page }) => {
@@ -171,6 +260,31 @@ test('a returning visitor can open and update the app offline', async ({ page, c
 
 test.describe('phone', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 667 } })
+
+  test('date controls fit small screens and respect the first and last months', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.getByRole('link', { name: 'Calendar' }).tap()
+    await chooseDate(page, 'My birthday', '1999-02-28')
+    await button(page, 'My birthday').tap()
+    await button(page, 'Clear date').tap()
+    await expect(button(page, 'My birthday')).toHaveText('Choose date')
+    await button(page, 'Skip for now').tap()
+    await chooseDate(page, 'Go to date', '0001-01-01')
+    await expect(button(page, 'Previous month')).toBeDisabled()
+    await chooseDate(page, 'Go to date', '9999-12-31')
+    await expect(button(page, 'Next month')).toBeDisabled()
+    await button(page, 'Go to date').tap()
+    const picker = dialog(page)
+    await expect.poll(() => picker.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0)
+    await button(picker, 'Today').tap()
+    for (const unit of ['month', 'day']) {
+      if (unit === 'day') await page.getByRole('link', { name: 'Date planner' }).tap()
+      const next = button(page, 'Next ' + unit)
+      const { width, height } = await next.boundingBox()
+      expect(Math.min(width, height)).toBeGreaterThanOrEqual(48)
+      await next.tap()
+    }
+  })
 
   test('controls stay above navigation and touch can schedule a range', async ({ page, context }) => {
     await page.goto('/')

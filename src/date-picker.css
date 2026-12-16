@@ -1,0 +1,87 @@
+.date-nav {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.date-arrow { width: 52px; height: 50px; padding: 0 }
+.date-arrow svg { stroke-width: 2.6px }
+.day-label, .date-trigger { display: flex; align-items: center; gap: 8px; min-height: 48px; border-radius: 12px }
+.day-label { justify-content: center; font-weight: 780; font-size: 19px }
+.today { padding: 8px 16px; min-height: 44px }
+.date-field { display: grid; gap: 6px; font-size: 15px; font-weight: 750; min-width: 0 }
+.date-trigger { background: #fffefa; border: 2px solid var(--ink); padding: 10px 13px; font-size: 16px; font-weight: 600 }
+.date-trigger svg:last-child { margin-left: auto }
+
+.month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 18px 22px }
+.month-grid small { text-align: center; padding-bottom: 6px }
+.month-grid button {
+  position: relative; border-radius: 16px; height: clamp(58px, 7.5svh, 84px); font-size: 19px;
+  border: 2px solid transparent; font-variant-numeric: tabular-nums; padding-bottom: 8px;
+}
+.month-grid button.marked { background: #ffe1eb }
+.month-grid button.planned { background: #c8ecdf }
+.month-grid button[aria-current] { border-color: var(--ink) }
+.month-grid button[aria-pressed=true] { color: white; background: var(--ink) }
+.month-grid button:focus-visible { z-index: 1; outline-offset: 0 }
+.day-marks {
+  position: absolute;
+  bottom: 7%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 13px;
+  gap: 3px;
+  color: var(--ink);
+}
+.plan-dot, .event-dot { width: 8px; height: 8px; border-radius: 50%; background: #147461 }
+.event-dot { background: #7854be }
+[aria-pressed=true] .plan-dot { background: #88e7cf }
+[aria-pressed=true] .event-dot { background: #ceb5ff }
+
+.date-picker .dialog-heading { margin-bottom: 16px }
+.date-picker .date-nav { gap: 10px }
+.month-fields { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 6px }
+.month-fields select, .month-fields input:not([type=checkbox]) {
+  width: 100%; padding: 6px; background: #fffefa; font-size: 16px; font-weight: 700;
+  min-height: 48px; border: 2px solid var(--ink); border-radius: 12px;
+}
+.month-fields input { text-align: center; font-variant-numeric: tabular-nums }
+/* Keep the month arrows in place as the number of weeks changes. */
+.date-picker .month-grid { padding: 20px 0 8px; gap: 3px; min-height: 336px; grid-template-rows: max-content; grid-auto-rows: 1fr }
+.date-picker .month-grid button { min-height: 44px; height: auto; font-size: 16px; padding: 0; border-radius: 12px }
+.date-picker .actions { margin-top: 12px; border-top: 1px solid #d8d1cb; padding-top: 16px }
+.date-picker .text-link { margin-right: auto }
+
+@media (hover: hover) {
+  .day-label:hover { background: #271f220c }
+  .date-arrow:hover:enabled, .date-trigger:hover, .month-grid button[aria-pressed=false]:hover { background: #ffedba }
+}
+@media (max-width: 800px) {
+  .date-arrow { width: 48px; height: 48px }
+  .day-label { font-size: 16px; gap: 4px }
+  .today { font-size: 14px; padding-inline: 12px }
+  .month-grid { padding: 14px 6px 10px; gap: 3px 1px }
+  .month-grid button { height: clamp(46px, 12vw, 64px); border-radius: 12px; font-size: 16px }
+  .month-grid small { font-size: 13px; padding-bottom: 4px }
+  .day-marks { bottom: 1px; gap: 2px }
+  .plan-dot, .event-dot { width: 7px; height: 7px }
+}
+@media (max-width: 400px) {
+  .date-picker .date-nav { gap: 6px }
+  .month-fields { grid-template-columns: minmax(0, 1fr) 62px }
+  .month-fields select, .month-fields input:not([type=checkbox]) { padding-inline: 3px }
+  .date-picker .month-grid { column-gap: 1px }
+}
+@media (max-width: 350px) {
+  .date-picker .dialog-content { padding-inline: 12px }
+  .month-fields select { font-size: 14px }
+}
+@media (max-height: 620px) {
+  .date-picker .dialog-content { padding-block: 10px calc(12px + env(safe-area-inset-bottom)) }
+  .date-picker .dialog-heading { margin-bottom: 8px }
+  .date-picker .month-grid { padding-block: 10px 0; min-height: 310px; row-gap: 2px }
+  .date-picker .actions { margin-top: 6px; padding-top: 8px }
+}

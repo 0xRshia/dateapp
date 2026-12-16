@@ -90,6 +90,8 @@ function useTimeSelection(grid, scroller, onSelect) {
       onPointerDown: start,
       onPointerMove: move,
       onPointerUp: event => finish(event, false),
+      // The tap was handled on pointerup. Its synthetic click can hit the newly opened form.
+      onTouchEnd: event => event.preventDefault(),
       onLostPointerCapture: event => finish(event, true),
       onPointerCancel: event => finish(event, true),
       onContextMenu: event => event.preventDefault(),

@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react'
 import { calendarItems, occurrence } from './calendar.js'
-import { dateKey, time } from './schedule.js'
+import { dateKey } from './schedule.js'
 import { newId } from './store'
-import { PlanForm } from './Planner'
+import { DateButton, DateField, DateNavigation, MonthGrid, dateLabel } from './DatePicker'
 import Dialog, { SubmitRow } from './Dialog'
 import Icon from './Icon'
 import './calendar.css'
 
-const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const dateBounds = { type: 'date', min: '0001-01-01', max: '9999-12-31' }
-const dateLabel = (day, options) => new Date(day + 'T12:00').toLocaleDateString('en-US', options)
 const special = item => item.kind === 'holiday' || item.kind === 'special'
 
 function SpecialDates({ account, save, close, notify, first }) {
@@ -30,15 +27,9 @@ function SpecialDates({ account, save, close, notify, first }) {
         <p>These dates repeat every year. {account.partner
           ? 'You and ' + account.partner.username + ' can both update them.'
           : 'Connect a partner to share your calendar.'} Fill in any you know.</p>
-        <label>Our anniversary
-          <input {...dateBounds} name="anniversary" defaultValue={anniversary}/>
-        </label>
-        <label>My birthday
-          <input {...dateBounds} name="birthday" defaultValue={own?.date}/>
-        </label>
-        <label>Partner’s birthday
-          <input {...dateBounds} name="partnerBirthday" defaultValue={partner?.date}/>
-        </label>
+        <DateField label="Our anniversary" name="anniversary" defaultValue={anniversary} clearable/>
+        <DateField label="My birthday" name="birthday" defaultValue={own?.date} clearable/>
+        <DateField label="Partner’s birthday" name="partnerBirthday" defaultValue={partner?.date} clearable/>
         <div className="actions">
           <button type="button" className="text-link" onClick={close}>{first ? 'Skip for now' : 'Cancel'}</button>
           <button className="btn primary">Save dates</button>
@@ -63,9 +54,7 @@ function EventForm({ day, initial, close, onSave, onDelete }) {
         <label>Event name
           <input required name="name" maxLength={150} pattern=".*\S.*" defaultValue={initial?.name}/>
         </label>
-        <label>Date
-          <input required {...dateBounds} name="date" defaultValue={initial?.date ?? day}/>
-        </label>
+        <DateField label="Date" name="date" defaultValue={initial?.date ?? day}/>
         <label className="repeat"><input type="checkbox" name="yearly" defaultChecked={initial?.yearly}/>Repeat every year</label>
         <label>Notes
           <textarea maxLength={2000} name="description" defaultValue={initial?.description}/>
@@ -76,58 +65,32 @@ function EventForm({ day, initial, close, onSave, onDelete }) {
   )
 }
 
-function Month({ day, select, entries, today }) {
-  const month = day.slice(0, 7)
-  const first = new Date(month + '-01T12:00')
-  const last = new Date(first)
-  last.setMonth(last.getMonth() + 1, 0)
-  function move(amount) {
-    const next = new Date(first)
-    next.setMonth(next.getMonth() + amount)
-    select(dateKey(next))
-  }
+function Month({ day, select, events, planDays, today, openPlanner }) {
   return (
     <section className="month panel" aria-label="Month">
-      <div className="month-nav">
-        <button className="icon-btn" aria-label="Previous month" onClick={() => move(-1)}
-          disabled={month === '0001-01'}><Icon name="left"/></button>
-        <label className="day-label">
-          {dateLabel(day, { month: 'long', year: 'numeric' })}<Icon name="down" size={16}/>
-          <input {...dateBounds} aria-label="Go to date" value={day} onChange={event => {
-            if (event.target.value && event.target.validity.valid) select(event.target.value)
-          }}/>
-        </label>
-        <button className="icon-btn" aria-label="Next month" onClick={() => move(1)}
-          disabled={month === '9999-12'}><Icon name="right"/></button>
+      <DateNavigation day={day} unit="month" onChange={select}>
+        <DateButton label="Go to date" value={day} onChange={select}>
+          {dateLabel(day, { month: 'long', year: 'numeric' })}
+        </DateButton>
+      </DateNavigation>
+      <MonthGrid day={day} selected={day} today={today} events={events} planDays={planDays}
+        onBrowse={select} onSelect={key => planDays.has(key) ? openPlanner(key) : select(key)}/>
+      <div className="month-footer">
+        <span><span className="plan-dot"/>Plans</span>
+        <span><span className="event-dot"/>Events</span>
+        <span><Icon name="heart" size={15} fill="var(--pink)"/>Special</span>
         <button className="btn today" onClick={() => select(today)}>Today</button>
-      </div>
-      <div className="month-grid">
-        {dayNames.map(name => <small key={name}>{name}</small>)}
-        {Array.from({ length: last.getDate() }, (_, offset) => {
-          const key = month + '-' + String(offset + 1).padStart(2, '0')
-          const items = entries.get(key) ?? []
-          const marked = items.some(special)
-          return <button key={key} style={offset === 0 ? { gridColumnStart: first.getDay() + 1 } : undefined}
-            aria-label={[dateLabel(key, { dateStyle: 'long' }), ...items.map(item => item.name)].join(', ')}
-            aria-pressed={day === key} aria-current={key === today ? 'date' : undefined}
-            className={marked ? 'marked' : ''} onClick={() => select(key)}>
-            {offset + 1}
-            {marked ? <Icon name="heart" size={13} fill="var(--pink)"/>
-              : !!items.length && <span className="date-dot"/>}
-          </button>
-        })}
       </div>
     </section>
   )
 }
 
 function AgendaItem({ item, onOpen, date }) {
-  const info = item.kind === 'plan' ? time(item.start) + ' – ' + time(item.end)
-    : item.yearly ? 'Every year' : 'All day'
+  const info = item.yearly ? 'Every year' : 'All day'
   const content = <>
     {date && <span className="date-number">{Number(date.slice(-2))}</span>}
     <span>
-      <strong className={item.done ? 'done' : ''}>{item.name}</strong>
+      <strong>{item.name}</strong>
       <small>{info}</small>
     </span>
     {special(item) ? <Icon name="heart" fill="var(--pink)"/> : <Icon name="right" size={17}/>}
@@ -136,11 +99,10 @@ function AgendaItem({ item, onOpen, date }) {
     : <div className="agenda-item">{content}</div>
 }
 
-export default function Calendar({ store, save, notify, modal, show, close, introducing }) {
+export default function Calendar({ day, select, store, save, notify, modal, show, close, introducing }) {
   const { account, authenticate, offline } = store
   const { data } = account
   const today = dateKey(new Date())
-  const [day, select] = useState(today)
   const [nonce] = useState(newId)
   const [dismissed, setDismissed] = useState(false)
   const first = !dismissed && data.calendarPrompt === nonce
@@ -149,37 +111,44 @@ export default function Calendar({ store, save, notify, modal, show, close, intr
   }, [introducing, offline, data.calendarPrompt, nonce])
 
   const month = day.slice(0, 7)
-  const entries = new Map()
+  const events = new Map()
+  const planDays = new Set()
   for (const item of calendarItems(data)) {
     const key = occurrence(item, day.slice(0, 4))
     if (!key?.startsWith(month)) continue
-    if (!entries.has(key)) entries.set(key, [])
-    entries.get(key).push(item)
+    if (item.kind === 'plan') {
+      planDays.add(key)
+      continue
+    }
+    if (!events.has(key)) events.set(key, [])
+    events.get(key).push(item)
   }
-  for (const items of entries.values()) items.sort((a, b) => (a.start ?? -1) - (b.start ?? -1))
-  const selected = entries.get(day) ?? []
-  const otherDays = [...entries.keys()].filter(key => key !== day).sort()
+  const selected = events.get(day) ?? []
+  const otherDays = [...events.keys()].filter(key => key !== day).sort()
   const dates = () => show({ type: 'dates' })
 
-  function edit(item) {
-    if (item.kind === 'special') return dates()
-    if (item.kind !== 'holiday') show({ type: item.kind, item })
+  function openPlanner(key) {
+    select(key)
+    location.hash = 'planner'
   }
   function saveEntry(item) {
-    const type = modal.type === 'plan' ? 'plan' : 'event'
-    if (save({ type, item })) {
+    if (save({ type: 'event', item })) {
       select(occurrence(item, day.slice(0, 4)) ?? item.date)
       close()
-      notify(type === 'plan' ? 'Plan saved' : 'Event saved')
+      notify('Event saved')
     }
   }
   function remove() {
-    const { type, item } = modal
-    const plan = type === 'plan'
-    if (save({ type: plan ? 'deletePlan' : 'deleteEvent', id: item.id })) {
+    const { item } = modal
+    if (save({ type: 'deleteEvent', id: item.id })) {
       close()
-      notify(plan ? 'Plan deleted' : 'Event deleted', () => save({ type, item }))
+      notify('Event deleted', () => save({ type: 'event', item }))
     }
+  }
+  function renderEvent(item, date) {
+    const edit = item.kind === 'special' ? dates : () => show({ type: 'event', item })
+    return <AgendaItem key={item.kind + item.id} item={item} date={date}
+      onOpen={item.kind === 'holiday' ? undefined : edit}/>
   }
   return (
     <main id="content" tabIndex={-1} className="page dates">
@@ -188,7 +157,7 @@ export default function Calendar({ store, save, notify, modal, show, close, intr
         <button className="btn" onClick={dates}><Icon name="heart" fill="var(--pink)"/>Special dates</button>
       </div>
       <div className="month-layout">
-        <Month {...{ day, select, entries, today }}/>
+        <Month {...{ day, select, events, planDays, today, openPlanner }}/>
         <aside className="agenda panel">
           <div className="agenda-heading">
             <h2>{dateLabel(day, { weekday: 'short', month: 'short', day: 'numeric' })}</h2>
@@ -196,21 +165,28 @@ export default function Calendar({ store, save, notify, modal, show, close, intr
               <Icon name="plus"/>
             </button>
           </div>
-          {selected.length ? selected.map(item => <AgendaItem key={item.kind + item.id} item={item}
-            onOpen={item.kind === 'holiday' ? undefined : () => edit(item)}/>)
-            : <p className="free-day">Nothing planned for this day.</p>}
+          {selected.length ? selected.map(item => renderEvent(item))
+            : <p className="free-day">No events on this day.</p>}
+          {!!planDays.size && <>
+            <h3>Plans this month</h3>
+            {[...planDays].sort().map(key => (
+              <a key={key} href="#planner" className="agenda-item plan-date" onClick={() => select(key)}
+                aria-label={'Open ' + dateLabel(key) + ' in planner'}>
+                <Icon name="calendar" size={22}/>
+                <time dateTime={key}>{dateLabel(key, { weekday: 'long', month: 'short', day: 'numeric' })}</time>
+                <Icon name="right"/>
+              </a>
+            ))}
+          </>}
           {!!otherDays.length && <>
-            <h3>Also this month</h3>
-            {otherDays.map(key => entries.get(key).map(item =>
-              <AgendaItem key={item.kind + item.id} item={item} date={key} onOpen={() => select(key)}/>))}
+            <h3>Other events this month</h3>
+            {otherDays.map(key => events.get(key).map(item => renderEvent(item, key)))}
           </>}
         </aside>
       </div>
       {(modal?.type === 'dates' || (!modal && first)) &&
         <SpecialDates {...{ account, save, notify, first }} close={() => { setDismissed(true); close() }}/>}
       {['add', 'event'].includes(modal?.type) && <EventForm day={day} initial={modal.item}
-        onSave={saveEntry} close={close} onDelete={remove}/>}
-      {modal?.type === 'plan' && <PlanForm initial={modal.item} saved={[]} day={day}
         onSave={saveEntry} close={close} onDelete={remove}/>}
     </main>
   )

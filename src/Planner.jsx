@@ -1,17 +1,18 @@
 import { useState } from 'react'
-import { changeDay, dateKey, dayLength, layoutPlans, time, toMinutes } from './schedule'
+import { dateKey, dayLength, layoutPlans, time, toMinutes } from './schedule'
+import { DateButton, DateField, DateNavigation, dateLabel } from './DatePicker'
 import { newId } from './store'
 import Dialog, { SubmitRow } from './Dialog'
 import Icon from './Icon'
+import IdeaCheckbox from './IdeaCheckbox'
 import Timeline from './Timeline'
 import './planner.css'
 
-export function PlanForm({ day, initial, saved, onSave, onDelete, close }) {
+function PlanForm({ day, initial, saved, onSave, onDelete, close }) {
   const [name, setName] = useState(initial.name ?? '')
   const [description, setDescription] = useState(initial.description ?? '')
   const [start, setStart] = useState(time(initial.start ?? 1080))
   const [end, setEnd] = useState(time((initial.end ?? 1140) % dayLength))
-  const [date, setDate] = useState(day)
   const endMinute = toMinutes(end) || dayLength
   const invalid = start && end && endMinute <= toMinutes(start)
 
@@ -20,7 +21,7 @@ export function PlanForm({ day, initial, saved, onSave, onDelete, close }) {
     if (invalid || !name.trim()) return
     onSave({
       id: initial.id ?? newId(),
-      name: name.trim(), description: description.trim(), date,
+      name: name.trim(), description: description.trim(), date: new FormData(event.currentTarget).get('date'),
       start: toMinutes(start), end: endMinute, done: initial.done ?? false,
     })
   }
@@ -44,9 +45,7 @@ export function PlanForm({ day, initial, saved, onSave, onDelete, close }) {
         <label>Description
           <textarea maxLength={2000} value={description} onChange={event => setDescription(event.target.value)}/>
         </label>
-        <label>Date
-          <input type="date" required min="0001-01-01" max="9999-12-31" value={date} onChange={event => setDate(event.target.value)}/>
-        </label>
+        <DateField label="Date" name="date" defaultValue={day}/>
         <div className="times">
           <label>Start time
             <input type="time" required value={start} onChange={event => setStart(event.target.value)}/>
@@ -63,28 +62,7 @@ export function PlanForm({ day, initial, saved, onSave, onDelete, close }) {
   )
 }
 
-function DayNavigation({ day, selectDay }) {
-  const date = new Date(day + 'T12:00')
-  return (
-    <div className="day-nav">
-      <button className="btn today" onClick={() => selectDay(dateKey(new Date()))}>Today</button>
-      <button className="icon-btn" aria-label="Previous day" disabled={day === '0001-01-01'}
-        onClick={() => selectDay(changeDay(day, -1))}><Icon name="left"/></button>
-      <label className="day-label">
-        {date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
-        <Icon name="down" size={17}/>
-        <input aria-label="Choose day" type="date" value={day} min="0001-01-01" max="9999-12-31"
-          onChange={event => {
-            if (event.target.value && event.target.validity.valid) selectDay(event.target.value)
-          }}/>
-      </label>
-      <button className="icon-btn" aria-label="Next day" disabled={day === '9999-12-31'}
-        onClick={() => selectDay(changeDay(day, 1))}><Icon name="right"/></button>
-    </div>
-  )
-}
-
-function Checklist({ blocks, saved, onToggle, onEdit, onAdd }) {
+function Checklist({ blocks, saved, save, onToggle, onEdit, onAdd }) {
   const done = blocks.filter(({ plan }) => plan.done).length
   return (
     <aside className="checklist panel">
@@ -112,17 +90,21 @@ function Checklist({ blocks, saved, onToggle, onEdit, onAdd }) {
       {!!saved.length && (
         <div className="saved-plans">
           <h3>Will do</h3>
-          {saved.map(idea => <button key={idea.id} onClick={() => onAdd({ name: idea.name, description: idea.description })}>
-            {idea.name}<Icon name="plus"/>
-          </button>)}
+          {saved.map(idea => (
+            <div className="saved-idea" key={idea.id}>
+              <IdeaCheckbox idea={idea} save={save}/>
+              <button onClick={() => onAdd({ name: idea.name, description: idea.description })}>
+                <span className={idea.done ? 'done' : ''}>{idea.name}</span><Icon name="plus"/>
+              </button>
+            </div>
+          ))}
         </div>
       )}
     </aside>
   )
 }
 
-export default function Planner({ plans, saved, save, notify, modal, show, close }) {
-  const [day, setDay] = useState(() => dateKey(new Date()))
+export default function Planner({ day, setDay, plans, saved, save, notify, modal, show, close }) {
   const [listView, setListView] = useState(false)
   const blocks = layoutPlans(plans.filter(plan => plan.date === day))
   const [focusTime, setFocusTime] = useState(() => ({ minute: blocks[0]?.plan.start ?? 600 }))
@@ -161,7 +143,12 @@ export default function Planner({ plans, saved, save, notify, modal, show, close
     <main id="content" tabIndex={-1} className="page planner">
       <div className="page-heading">
         <h1>Date planner</h1>
-        <DayNavigation day={day} selectDay={selectDay}/>
+        <button className="btn today" onClick={() => selectDay(dateKey(new Date()))}>Today</button>
+        <DateNavigation day={day} unit="day" onChange={selectDay}>
+          <DateButton label="Choose day" value={day} onChange={selectDay}>
+            {dateLabel(day, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+          </DateButton>
+        </DateNavigation>
       </div>
       <div className="switch">
         <button aria-pressed={!listView} onClick={() => {
@@ -172,7 +159,7 @@ export default function Planner({ plans, saved, save, notify, modal, show, close
       </div>
       <div className={'day-layout ' + (listView ? 'show-list' : 'show-schedule')}>
         <Timeline key={day} blocks={blocks} focusTime={focusTime} onSelect={openForm} onEdit={openForm}/>
-        <Checklist blocks={blocks} saved={saved} onEdit={openForm} onAdd={openForm} onToggle={toggle}/>
+        <Checklist blocks={blocks} saved={saved} save={save} onEdit={openForm} onAdd={openForm} onToggle={toggle}/>
       </div>
       {modal && <PlanForm initial={modal.plan ?? {}} saved={saved} day={day} onSave={savePlan}
         onDelete={() => deletePlan(modal.plan)} close={close}/>}

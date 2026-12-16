@@ -14,6 +14,14 @@ export function changeDay(key, amount) {
   return dateKey(date)
 }
 
+export function changeMonth(key, amount) {
+  const date = new Date(key + 'T12:00')
+  const day = date.getDate()
+  date.setMonth(date.getMonth() + amount + 1, 0)
+  date.setDate(Math.min(day, date.getDate()))
+  return dateKey(date)
+}
+
 export function time(minutes) {
   return pad(Math.floor(minutes / 60)) + ':' + pad(minutes % 60)
 }

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { parseIdeas, eligibleIdeas, instagramUrl } from '../src/ideas.js'
-import { changeDay, layoutPlans, selection, slot, time, toMinutes } from '../src/schedule.js'
+import { changeDay, changeMonth, layoutPlans, selection, slot, time, toMinutes } from '../src/schedule.js'
 
 const ideas = parseIdeas(readFileSync(new URL('../date.txt', import.meta.url), 'utf8'))
 
@@ -34,6 +34,10 @@ test('times cover the full local day and date navigation crosses month boundarie
   assert.equal(toMinutes('16:47'), 1007)
   assert.equal(changeDay('2028-03-01', -1), '2028-02-29')
   assert.equal(changeDay('2026-12-31', 1), '2027-01-01')
+  assert.equal(changeMonth('2028-01-31', 1), '2028-02-29')
+  assert.equal(changeMonth('2027-03-31', -1), '2027-02-28')
+  assert.equal(changeMonth('0099-12-15', 1), '0100-01-15')
+  assert.equal(changeMonth('9999-11-30', 1), '9999-12-30')
   assert.equal(slot(-20), 0)
   assert.equal(slot(2000), 1440)
   assert.deepEqual(selection(1440, 1440), { start: 1425, end: 1440 })

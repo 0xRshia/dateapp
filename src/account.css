@@ -96,7 +96,7 @@
 }
 .avatar-grid input:checked + .portrait { box-shadow: 0 0 0 4px var(--pink) }
 .avatar-grid input:checked ~ svg { display: block }
-.avatar-grid input:focus-visible + .portrait { outline: 3px solid #6b47bf; outline-offset: 3px }
+:root:not([data-pointer]) .avatar-grid input:focus-visible + .portrait { outline: 3px solid #6b47bf; outline-offset: 3px }
 @media (hover: hover) {
   .avatar-grid input:enabled:hover + .portrait { box-shadow: 0 0 0 4px var(--sun) }
 }

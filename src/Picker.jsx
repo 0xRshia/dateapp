@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { eligibleIdeas, illustrationFor, pick } from './ideas'
 import { newId } from './store'
 import Icon from './Icon'
+import IdeaCheckbox from './IdeaCheckbox'
 import Dialog, { SubmitRow } from './Dialog'
 import Wheel from './Wheel'
 import { Sticker, themes } from './Stickers'
@@ -47,30 +48,40 @@ function AddIdea({ categories, category, onAdd, close }) {
   )
 }
 
-function Library({ savedList, items, close, decide }) {
+function Library({ savedList, items, close, decide, save }) {
   const [query, setQuery] = useState('')
+  const [removed, setRemoved] = useState(null)
   const results = items.filter(idea => (idea.name + ' ' + idea.category).toLowerCase().includes(query.trim().toLowerCase()))
   return (
     <Dialog title={savedList ? 'Will do' : 'Idea pool'} onClose={close} className="library">
-      {savedList && <p>Schedule these ideas in the date planner.</p>}
+      {savedList && <p>Check off ideas you’ve tried or schedule them in the date planner.</p>}
       {items.length > 0 && <div className="search-field">
         <Icon name="search"/>
         <input type="search" aria-label="Search ideas" placeholder="Search ideas or categories"
           value={query} onChange={event => setQuery(event.target.value)}/>
       </div>}
+      {removed && <div className="pool-undo" role="status">
+        <span>Removed <strong>{removed.name}</strong></span>
+        <button onClick={() => { if (decide(removed, null)) setRemoved(null) }}>Undo</button>
+      </div>}
       <ul className="idea-list">
         {results.map(idea => (
           <li key={idea.id}>
-            <div>
-              <strong>{idea.name}</strong>
+            {savedList && <IdeaCheckbox idea={idea} save={save}/>}
+            <div className="idea-info">
+              <strong className={idea.done ? 'done' : ''}>{idea.name}</strong>
               <small>{idea.category}</small>
               {idea.description && <p>{idea.description}</p>}
             </div>
             {savedList
               ? <button className="icon-btn" title="Return to pool" aria-label={'Return to pool — ' + idea.name}
                   onClick={() => decide(idea, null)}><Icon name="restore"/></button>
-              : <button className="icon-btn" title="Will do" aria-label={'Will do — ' + idea.name}
-                  onClick={() => decide(idea, 'saved')}><Icon name="heart"/></button>}
+              : <div className="idea-actions">
+                  <button className="icon-btn" title="Will do" aria-label={'Will do — ' + idea.name}
+                    onClick={() => decide(idea, 'saved')}><Icon name="heart"/></button>
+                  <button className="icon-btn danger" title="Delete idea" aria-label={'Delete idea — ' + idea.name}
+                    onClick={() => { if (decide(idea, 'deleted')) setRemoved(idea) }}><Icon name="delete"/></button>
+                </div>}
           </li>
         ))}
       </ul>
@@ -167,7 +178,8 @@ export default function Picker({ ideas, pool, saved, history, modal, show, close
     function record(value, spinId) {
       return save({ type: 'decision', id: idea.id, value, spinId })
     }
-    if (!record(decision, modal.spinId) || modal.type !== 'result') return
+    const recorded = record(decision, modal.spinId)
+    if (!recorded || modal.type !== 'result') return recorded
     close()
     if (decision === 'skipped') return
     notify(decision === 'saved' ? 'Saved to Will do' : 'Removed from the pool', () => record(null))
@@ -220,7 +232,7 @@ export default function Picker({ ideas, pool, saved, history, modal, show, close
       {modal?.type === 'result' && <Result {...modal} decide={decide}/>}
       {modal?.type === 'history' && <History {...{ history, ideas, close }}/>}
       {['pool', 'saved'].includes(modal?.type) && <Library items={modal.type === 'pool' ? pool : saved}
-        savedList={modal.type === 'saved'} close={close} decide={decide}/>}
+        savedList={modal.type === 'saved'} close={close} decide={decide} save={save}/>}
     </main>
   )
 }

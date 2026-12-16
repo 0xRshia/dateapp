@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
-import { skipPush } from './setup.js'
+import { chooseDate, skipPush } from './setup.js'
 import { dateKey, changeDay } from '../src/schedule.js'
 
 const button = (page, name) => page.getByRole('button', { name, exact: true })
@@ -57,23 +57,23 @@ test('partners onboard, share dates and places, and receive private messages', a
     await tab(page, 'Calendar').click()
     await expect(dialog(page)).toHaveAccessibleName('Special dates')
     await tab(phone, 'Calendar').click()
-    await page.getByLabel('Our anniversary').fill('2020-02-14')
-    await page.getByLabel('My birthday').fill('1999-02-28')
-    await page.getByLabel('Partner’s birthday').fill('1998-02-11')
+    await chooseDate(page, 'Our anniversary', '2020-02-14')
+    await chooseDate(page, 'My birthday', '1999-02-28')
+    await chooseDate(page, 'Partner’s birthday', '1998-02-11')
     await button(page, 'Save dates').click()
-    await phone.getByLabel('Go to date').fill('2028-02-14')
+    await chooseDate(phone, 'Go to date', '2028-02-14')
     await expect(phone.locator('.agenda')).toContainText('Valentine’s Day')
     await expect(phone.locator('.agenda')).toContainText('Our anniversary', sync)
     await button(phone, 'Special dates').click()
-    await expect(phone.getByLabel('My birthday')).toHaveValue('1998-02-11')
+    await expect(button(phone, 'My birthday')).toContainText('February 11, 1998')
     await button(phone, 'Cancel').click()
     await button(phone, 'Add event').click()
     await phone.getByLabel('Event name').fill('A day at the lake')
     const tomorrow = changeDay(dateKey(new Date()), 1)
-    await dialog(phone).getByLabel('Date', { exact: true }).fill(tomorrow)
+    await chooseDate(phone, 'Date', tomorrow)
     await phone.getByLabel('Repeat every year').check()
     await button(phone, 'Save event').click()
-    await page.getByLabel('Go to date').fill(tomorrow)
+    await chooseDate(page, 'Go to date', tomorrow)
     await expect(page.locator('.agenda')).toContainText('A day at the lake', sync)
     await button(page, 'Notifications').click()
     await expect(dialog(page)).toContainText('A day at the lake')

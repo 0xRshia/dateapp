@@ -142,7 +142,19 @@ export function applyChange(data, change, starter, username, partner) {
       const decisions = { ...data.decisions }
       if (value) decisions[id] = value
       else delete decisions[id]
+      if (value !== 'saved' && data.completedIdeas?.includes(id)) {
+        return { ...data, decisions, history, completedIdeas: data.completedIdeas.filter(entry => entry !== id) }
+      }
       return { ...data, decisions, history }
+    }
+    case 'completeIdea': {
+      const { id, done } = change
+      requireValid(typeof done === 'boolean' && validateIdeaId(id, data.ideas, starter))
+      // A partner may have returned this idea while a check was queued offline.
+      if (data.decisions[id] !== 'saved') return data
+      const completedIdeas = (data.completedIdeas ?? []).filter(entry => entry !== id)
+      if (done) completedIdeas.push(id)
+      return { ...data, completedIdeas }
     }
     case 'plan':
       return { ...data, plans: put(data.plans, plan(change.item)) }

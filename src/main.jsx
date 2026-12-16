@@ -5,6 +5,7 @@ import '@fontsource/caprasimo/latin-400.css'
 import './styles.css'
 import source from '../date.txt?raw'
 import { parseIdeas } from './ideas'
+import { dateKey } from './schedule'
 import { useStore } from './store'
 import { AccountScreen, AccountDialog } from './Account'
 import Avatar from './Avatar'
@@ -18,6 +19,13 @@ import Explore from './Explore'
 import { Inbox, Introduction, useNotificationSettings } from './Notifications'
 
 const originalIdeas = parseIdeas(source)
+
+// Text fields can match :focus-visible even when focused by a tap.
+document.addEventListener('pointerdown', () => document.documentElement.dataset.pointer = '', true)
+document.addEventListener('keydown', event => {
+  if (event.key === 'Tab' || event.key.startsWith('Arrow')) delete document.documentElement.dataset.pointer
+}, true)
+
 const pages = [
   { id: 'picker', name: 'Date picker', short: 'Picker', icon: 'wheel', add: 'Add idea' },
   { id: 'planner', name: 'Date planner', short: 'Planner', icon: 'calendar', add: 'Add plan' },
@@ -43,6 +51,7 @@ function Workspace({ store }) {
   const { account, save, error, clearError, offline, syncError, refresh } = store
   const { data } = account
   const [route, setRoute] = useState(currentPage)
+  const [day, setDay] = useState(() => dateKey(new Date()))
   const tabs = pages.filter(item => item.id !== 'admin' || account.admin)
   const page = tabs.includes(route) ? route : tabs[0]
   const [modal, setModal] = useState(null)
@@ -97,7 +106,9 @@ function Workspace({ store }) {
 
   const ideas = account.starter ? [...data.ideas, ...originalIdeas] : data.ideas
   const pool = ideas.filter(idea => !data.decisions[idea.id])
+  const completed = new Set(data.completedIdeas)
   const saved = ideas.filter(idea => data.decisions[idea.id] === 'saved')
+    .map(idea => ({ ...idea, done: completed.has(idea.id) }))
   const incoming = account.invites?.filter(invite => !invite.outgoing).length ?? 0
   const partnerLabel = account.partner ? 'Connected to ' + account.partner.username
     : incoming ? 'Partner invitation received' : 'Connect a partner'
@@ -144,9 +155,10 @@ function Workspace({ store }) {
       </header>
       {error && !introducing && !modal && <p className="error" role="alert">{error}</p>}
       {page.id === 'picker' && <Picker {...shared} ideas={ideas} pool={pool} saved={saved} history={data.history ?? []}/>}
-      {page.id === 'planner' && <Planner {...shared} modal={['add', 'plan'].includes(modal?.type) ? modal : null} plans={data.plans} saved={saved}/>}
+      {page.id === 'planner' && <Planner {...shared} day={day} setDay={setDay}
+        modal={['add', 'plan'].includes(modal?.type) ? modal : null} plans={data.plans} saved={saved}/>}
       {page.id === 'places' && <Places {...shared} places={data.places}/>}
-      {page.id === 'calendar' && <Calendar {...shared} store={store} introducing={introducing}/>}
+      {page.id === 'calendar' && <Calendar {...shared} day={day} select={setDay} store={store} introducing={introducing}/>}
       {['explore', 'admin'].includes(page.id) && <Explore key={page.id} {...shared} store={store} admin={page.id === 'admin'}/>}
       {introducing && <Introduction store={store}/>}
       {!introducing && modal?.type === 'inbox' && <Inbox store={store} show={show} close={shared.close}/>}

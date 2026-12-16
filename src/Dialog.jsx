@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef } from 'react'
+import { createContext, useContext, useLayoutEffect, useRef } from 'react'
 import Icon from './Icon'
 
 export const SaveError = createContext('')
@@ -6,7 +6,7 @@ export const SaveError = createContext('')
 export default function Dialog({ title, children, onClose, className = '' }) {
   const ref = useRef(null)
   const error = useContext(SaveError)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current
     dialog.showModal()
     return () => dialog.close()
@@ -16,6 +16,7 @@ export default function Dialog({ title, children, onClose, className = '' }) {
     <dialog ref={ref} aria-label={title} className={className}
       onCancel={event => {
         event.preventDefault()
+        event.stopPropagation()
         onClose()
       }} onClick={event => {
         if (event.target === event.currentTarget) onClose()
