@@ -1,6 +1,4 @@
-.place-controls { display: flex; gap: 16px; align-items: center }
-.place-controls .filter { width: auto; font-weight: 680; padding-right: 22px; background: #fffef9 }
-.no-places { padding: clamp(50px, 13svh, 150px) 0; text-align: center }
+.no-places { padding: clamp(32px, 8svh, 100px) 16px; text-align: center }
 .place-art { display: flex; gap: 8px; justify-content: center; margin-bottom: 32px }
 .place-art svg:first-child { transform: rotate(-12deg) }
 .place-art svg:last-child { transform: rotate(15deg) }
@@ -14,13 +12,32 @@
 .place-list p, .place-result p { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 75ch; margin-top: 10px }
 .instagram { display: inline-flex; gap: 6px; align-items: center; font-size: 15px; margin-top: 13px; text-decoration: underline; text-underline-offset: 3px }
 @media (max-width: 950px) {
-  .places .page-heading { flex-direction: column }
+  .places .page-heading { flex-direction: row; gap: 12px }
+  .places .page-heading .btn { flex: none; font-size: 14px; padding-inline: 12px; gap: 6px }
   .place-list { padding: 0 14px }
   .place-list li { gap: 10px; padding: 18px 0 }
   .place-list li > svg { width: 44px; height: 44px; padding: 6px; border-radius: 12px }
   .place-list h3 { font-size: 21px }
-  .place-controls { gap: 10px }
-  .place-controls .btn, .place-controls .filter { font-size: 14px; padding: 10px 12px; min-height: 45px }
-  .no-places p { max-width: 280px }
   .no-places h2 { font-size: 26px }
+  .no-places { padding-block: clamp(24px, 6svh, 62px) }
+  .place-art { margin-bottom: 24px }
+  .no-places p { max-width: 280px; margin-block: 12px 22px }
+  .places:has(.no-places):not(:has(.discover)) .page-heading { justify-content: center }
+  .instagram { min-height: 44px; margin-top: 3px }
+}
+@media (max-width: 520px) {
+  .places:has(.discover) h1 { font-size: clamp(22px, 6.3vw, 29px) }
+  .places .page-heading .btn { padding-inline: 10px }
+  .places .page-heading { gap: 6px }
+}
+@media (max-width: 360px) {
+  .places .page-heading .btn svg { display: none }
+  .no-places { padding: 18px 4px }
+  .place-art svg { width: 68px; height: 68px }
+}
+@media (max-width: 550px) and (max-height: 620px) {
+  .explore .no-places { padding-block: 4px 10px }
+  .explore .no-places h2 { font-size: 22px }
+  .explore .place-art { margin-bottom: 14px }
+  .explore .no-places p { margin-block: 10px 16px; font-size: 15px }
 }

@@ -113,7 +113,7 @@ export default function Timeline({ blocks, focusTime, onSelect, onEdit }) {
     <section className="calendar panel" aria-label="Day schedule">
       <div className="calendar-help">
         <span className="mouse-help">Drag on the schedule to add a plan.</span>
-        <span className="touch-help">Tap to add, or hold and drag to select a time.</span>
+        <span className="touch-help">Tap to add or hold and drag for a range.</span>
       </div>
       <div className="calendar-scroll" ref={scroller} tabIndex={0} aria-label="24-hour timeline">
         <div className="timeline" style={{ '--hour': hourHeight + 'px', minWidth: columns * 96 + 94 }}>

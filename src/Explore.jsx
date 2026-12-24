@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { placeTypes } from './catalog'
+import PlaceFilters from './PlaceFilters'
+import { searchable } from './ideas'
 import { request } from './store'
 import Dialog from './Dialog'
 import Avatar from './Avatar'
@@ -167,8 +168,6 @@ function PlaceDetails({ place, close, store, saved }) {
   )
 }
 
-const searchable = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-
 export default function Explore({ store, admin, modal, show, close, notify, save }) {
   const { account, offline } = store
   const { items, status } = useCatalog('catalog', account.catalogVersion, offline)
@@ -189,24 +188,15 @@ export default function Explore({ store, admin, modal, show, close, notify, save
           <Icon name="heart" fill="var(--pink)"/>Saved ({saved.size})
         </button>}
       </div>
-      <div className="discover">
-        <label>Search places
-          <span className="search-field"><Icon name="search"/>
-            <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Name or description"/>
-          </span>
-        </label>
-        <label>Type
-          <select className="filter" value={type} onChange={event => setType(event.target.value)}>
-            <option value="">All types</option>
-            {placeTypes.map(value => <option key={value}>{value}</option>)}
-          </select>
-        </label>
-      </div>
+      <PlaceFilters {...{ query, setQuery, type, setType }}/>
       {status}
       {filtered?.length === 0 && <div className="no-places">
         <div className="place-art"><Sticker name="cafe" width="82" height="82"/><Sticker name="mountains" width="82" height="82"/></div>
         <h2>{!items.length ? 'No places published yet' : savedOnly && !saved.size ? 'No saved places yet' : 'No matching places'}</h2>
-        {!items.length ? <p>{admin ? 'Use Add place to publish the first one.' : 'You can still add your own restaurants and cafés in Places.'}</p> :
+        {!items.length ? <>
+          <p>{admin ? 'Use Add place to publish the first one.' : 'Save your own restaurants and cafés in Places.'}</p>
+          {!admin && <a className="btn primary" href="#places"><Icon name="food"/>My places</a>}
+        </> :
           <>
             <p>{savedOnly && !saved.size ? 'Tap a heart to save a place for later.' : 'Try a different search or type.'}</p>
             <button className="btn" onClick={() => { setType(''); setQuery(''); setSavedOnly(false) }}>Show all places</button>
@@ -216,7 +206,7 @@ export default function Explore({ store, admin, modal, show, close, notify, save
         {filtered?.map(place => <li className="panel card" key={place.id}>
           <button className="spot-open" aria-label={(admin ? 'Edit ' : 'Open ') + place.name}
             onClick={() => show({ type: admin ? 'publish' : 'details', id: place.id })}>
-            {!!place.photos.length && <span className="cover m-zoom">
+            {!!place.photos.length && <span className="cover">
               <Photo key={place.photos[0]} src={place.photos[0]} alt={place.name}/>
             </span>}
             <span className="spot-copy">

@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { instagramUrl, pick } from './ideas'
+import { instagramUrl, pick, searchable } from './ideas'
 import { newId } from './store'
 import { Sticker } from './Stickers'
 import Icon from './Icon'
 import Dialog, { SubmitRow } from './Dialog'
+import PlaceFilters from './PlaceFilters'
 import './places.css'
 
 function PlaceForm({ place, onSave, onDelete, close }) {
@@ -71,12 +72,17 @@ function Details({ place }) {
 
 export default function Places({ places, modal, show, close, save, notify }) {
   const [type, setType] = useState('')
-  const filtered = places.filter(place => !type || place.type === type)
-  const choose = () => show({ type: 'choice', place: pick(filtered) })
+  const [query, setQuery] = useState('')
+  const search = searchable(query.trim())
+  const filtered = places.filter(place => (!type || place.type === type) &&
+    searchable(place.name + ' ' + place.description).includes(search))
+  const alternatives = modal?.type === 'choice' ? filtered.filter(place => place.id !== modal.place.id) : filtered
+  const choose = () => show({ type: 'choice', place: pick(alternatives) })
 
   function savePlace(place) {
     if (save({ type: 'place', item: place })) {
       if (type) setType(place.type)
+      setQuery('')
       close()
       notify('Place saved')
     }
@@ -94,19 +100,11 @@ export default function Places({ places, modal, show, close, save, notify }) {
     <main id="content" tabIndex={-1} className="page places">
       <div className="page-heading">
         <h1>Restaurants &amp; cafés</h1>
-        {!!places.length && (
-          <div className="place-controls">
-            <select className="filter" aria-label="Filter by type" value={type} onChange={event => setType(event.target.value)}>
-              <option value="">All places</option>
-              <option value="Restaurant">Restaurants</option>
-              <option value="Café">Cafés</option>
-            </select>
-            <button className="btn primary" disabled={!filtered.length} onClick={choose}>
-              <Icon name="sparkle"/>Pick a place
-            </button>
-          </div>
-        )}
+        {!!places.length && <button className="btn primary" disabled={!filtered.length} onClick={choose}>
+          <Icon name="sparkle"/>Pick a place
+        </button>}
       </div>
+      {!!places.length && <PlaceFilters personal {...{ query, setQuery, type, setType }}/>}
       {!filtered.length
         ? <div className="no-places">
             <div className="place-art">
@@ -114,8 +112,10 @@ export default function Places({ places, modal, show, close, save, notify }) {
               <Sticker name="pizza" width={90} height={90}/>
             </div>
             <h2>{places.length ? 'No matching places' : 'Where should we go?'}</h2>
-            <p>{places.length ? 'Try another type or add a new place.' : 'Save your favorite spots and pick one at random.'}</p>
-            <button className="btn primary" onClick={() => show({ type: 'add' })}><Icon name="plus"/>Add a place</button>
+            <p>{places.length ? 'Try a different search or type.' : 'Save your favorite spots and pick one at random.'}</p>
+            {places.length
+              ? <button className="btn" onClick={() => { setType(''); setQuery('') }}>Show all places</button>
+              : <button className="btn primary" onClick={() => show({ type: 'add' })}><Icon name="plus"/>Add a place</button>}
           </div>
         : <ul className="place-list panel">
             {filtered.map(place => <li key={place.id}>
@@ -129,7 +129,7 @@ export default function Places({ places, modal, show, close, save, notify }) {
       {modal?.type === 'choice' && <Dialog title="Your pick" className="result place-result" onClose={close}>
         <Details place={modal.place}/>
         <div className="actions">
-          {filtered.length > 1 && <button className="btn" onClick={choose}>Pick again</button>}
+          {!!alternatives.length && <button className="btn" onClick={choose}>Pick again</button>}
           <button className="btn primary" onClick={close}>Done</button>
         </div>
       </Dialog>}

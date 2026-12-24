@@ -199,3 +199,22 @@ test('two partners can link on a phone, share history and sync edits in both dir
     await phone.close()
   }
 })
+
+test('short phones expose both login actions and can check password entry', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/')
+  await expect(button(page, 'Log in')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await expect(button(page, 'Log in')).toBeInViewport({ ratio: 1 })
+  await expect(button(page, 'Create account')).toBeInViewport({ ratio: 1 })
+  const password = page.getByLabel('Password', { exact: true })
+  await password.fill('typed on mobile')
+  await button(page, 'Show characters').click()
+  await expect(password).toHaveAttribute('type', 'text')
+  await expect(password).toHaveValue('typed on mobile')
+  await button(page, 'Hide characters').click()
+  await expect(password).toHaveAttribute('type', 'password')
+  await button(page, 'Create account').click()
+  await expect(password).toHaveValue('')
+  await expect(password).toHaveAttribute('autocomplete', 'new-password')
+})

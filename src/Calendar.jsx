@@ -133,7 +133,8 @@ export default function Calendar({ day, select, store, save, notify, modal, show
   }
   function saveEntry(item) {
     if (save({ type: 'event', item })) {
-      select(occurrence(item, day.slice(0, 4)) ?? item.date)
+      const keepYear = modal.item?.date === item.date
+      select(keepYear ? occurrence(item, day.slice(0, 4)) ?? item.date : item.date)
       close()
       notify('Event saved')
     }
@@ -166,7 +167,10 @@ export default function Calendar({ day, select, store, save, notify, modal, show
             </button>
           </div>
           {selected.length ? selected.map(item => renderEvent(item))
-            : <p className="free-day">No events on this day.</p>}
+            : !planDays.has(day) && <p className="free-day">No events on this day.</p>}
+          <a className="day-schedule-link" href="#planner">
+            <Icon name="calendar" size={19}/>{planDays.has(day) ? 'View day’s plans' : 'Plan this day'}<Icon name="right" size={17}/>
+          </a>
           {!!planDays.size && <>
             <h3>Plans this month</h3>
             {[...planDays].sort().map(key => (

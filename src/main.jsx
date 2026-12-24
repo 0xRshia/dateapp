@@ -104,6 +104,14 @@ function Workspace({ store }) {
     setModal(next)
   }
 
+  function planIdea(idea) {
+    // Keep the draft in memory and make Back return to the picker.
+    history.pushState(null, '', '#planner')
+    setRoute(currentPage())
+    window.scrollTo(0, 0)
+    show({ type: 'plan', plan: { ideaId: idea.id, name: idea.name, description: idea.description } })
+  }
+
   const ideas = account.starter ? [...data.ideas, ...originalIdeas] : data.ideas
   const pool = ideas.filter(idea => !data.decisions[idea.id])
   const completed = new Set(data.completedIdeas)
@@ -153,8 +161,13 @@ function Workspace({ store }) {
           </div>
         </div>
       </header>
+      {(offline || syncError) && (
+        <button className="sync-message" onClick={refresh}>
+          {offline ? 'Offline · Changes will sync on reconnect' : syncError + ' Retry'}
+        </button>
+      )}
       {error && !introducing && !modal && <p className="error" role="alert">{error}</p>}
-      {page.id === 'picker' && <Picker {...shared} ideas={ideas} pool={pool} saved={saved} history={data.history ?? []}/>}
+      {page.id === 'picker' && <Picker {...shared} ideas={ideas} pool={pool} saved={saved} history={data.history ?? []} planIdea={planIdea}/>}
       {page.id === 'planner' && <Planner {...shared} day={day} setDay={setDay}
         modal={['add', 'plan'].includes(modal?.type) ? modal : null} plans={data.plans} saved={saved}/>}
       {page.id === 'places' && <Places {...shared} places={data.places}/>}
@@ -163,11 +176,6 @@ function Workspace({ store }) {
       {introducing && <Introduction store={store}/>}
       {!introducing && modal?.type === 'inbox' && <Inbox store={store} show={show} close={shared.close}/>}
       {modal?.type === 'account' && <AccountDialog store={store} close={shared.close}/>}
-      {!modal && !toast && (offline || syncError) && (
-        <button className="sync-message" onClick={refresh}>
-          {offline ? 'Offline · Changes will sync on reconnect' : syncError + ' Retry'}
-        </button>
-      )}
       {toast && (
         <div className="toast" role="status">
           <Icon name="check"/>{toast.message}

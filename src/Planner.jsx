@@ -9,6 +9,7 @@ import Timeline from './Timeline'
 import './planner.css'
 
 function PlanForm({ day, initial, saved, onSave, onDelete, close }) {
+  const [ideaId, setIdeaId] = useState(initial.ideaId ?? '')
   const [name, setName] = useState(initial.name ?? '')
   const [description, setDescription] = useState(initial.description ?? '')
   const [start, setStart] = useState(time(initial.start ?? 1080))
@@ -27,11 +28,12 @@ function PlanForm({ day, initial, saved, onSave, onDelete, close }) {
   }
 
   return (
-    <Dialog title={initial.id ? 'Edit plan' : 'Add a plan'} onClose={close}>
+    <Dialog title={initial.id ? 'Edit plan' : 'Add a plan'} className="plan-form" onClose={close}>
       <form onSubmit={submit}>
         {!!saved.length && !initial.id && <label>From Will do
-          <select value="" onChange={event => {
+          <select value={ideaId} onChange={event => {
             const idea = saved.find(item => item.id === event.target.value)
+            setIdeaId(idea.id)
             setName(idea.name)
             setDescription(idea.description)
           }}>
@@ -41,9 +43,6 @@ function PlanForm({ day, initial, saved, onSave, onDelete, close }) {
         </label>}
         <label>Plan name
           <input required maxLength={150} pattern=".*\S.*" value={name} onChange={event => setName(event.target.value)}/>
-        </label>
-        <label>Description
-          <textarea maxLength={2000} value={description} onChange={event => setDescription(event.target.value)}/>
         </label>
         <DateField label="Date" name="date" defaultValue={day}/>
         <div className="times">
@@ -56,6 +55,9 @@ function PlanForm({ day, initial, saved, onSave, onDelete, close }) {
         </div>
         {end === '00:00' && <small>Ends at midnight, at the end of this day.</small>}
         {invalid && <p role="alert" className="error">Choose an end time after the start, or midnight.</p>}
+        <label>Description
+          <textarea maxLength={2000} value={description} onChange={event => setDescription(event.target.value)} placeholder="Add a note (optional)"/>
+        </label>
         <SubmitRow submit="Save plan" onClose={close} onDelete={initial.id ? onDelete : null}/>
       </form>
     </Dialog>
@@ -93,7 +95,7 @@ function Checklist({ blocks, saved, save, onToggle, onEdit, onAdd }) {
           {saved.map(idea => (
             <div className="saved-idea" key={idea.id}>
               <IdeaCheckbox idea={idea} save={save}/>
-              <button onClick={() => onAdd({ name: idea.name, description: idea.description })}>
+              <button onClick={() => onAdd({ ideaId: idea.id, name: idea.name, description: idea.description })}>
                 <span className={idea.done ? 'done' : ''}>{idea.name}</span><Icon name="plus"/>
               </button>
             </div>
@@ -154,8 +156,8 @@ export default function Planner({ day, setDay, plans, saved, save, notify, modal
         <button aria-pressed={!listView} onClick={() => {
           setListView(false)
           setFocusTime({ ...focusTime })
-        }}>Schedule</button>
-        <button aria-pressed={listView} onClick={() => setListView(true)}>Checklist ({blocks.length})</button>
+        }}><Icon name="month" size={18}/>Schedule</button>
+        <button aria-pressed={listView} onClick={() => setListView(true)}><Icon name="calendar" size={18}/>Checklist ({blocks.length})</button>
       </div>
       <div className={'day-layout ' + (listView ? 'show-list' : 'show-schedule')}>
         <Timeline key={day} blocks={blocks} focusTime={focusTime} onSelect={openForm} onEdit={openForm}/>

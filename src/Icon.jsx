@@ -1,4 +1,9 @@
 const paths = {
+  user: <><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></>,
+  lock: <><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></>,
+  eye: <><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
+  eyeOff: <path d="M3 3l18 18M9 5q7-2 13 7l-3 4m-4 3Q8 21 2 12l3-4"/>,
+  arrow: <path d="M4 12h16m-7-7 7 7-7 7"/>,
   bell: <path d="M5 10a7 7 0 0 1 14 0c0 3 1 5 2 7H3c1-2 2-4 2-7Zm5 10a2.5 2.5 0 0 0 4 0M12 2v1"/>,
   month: <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h.1m4 0h.1m4 0h.1M8 17.5h.1m4 0h.1"/></>,
   compass: <><circle cx="12" cy="12" r="10"/><path d="m17 7-3 7-7 3 3-7Z"/></>,

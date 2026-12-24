@@ -58,7 +58,7 @@
 }
 @media (max-width: 800px) {
   .explore .page-heading { flex-direction: row; gap: 8px }
-  .explore .saved-filter { font-size: 14px; padding-inline: 10px; gap: 5px }
+  .explore .saved-filter { flex: none; white-space: nowrap; font-size: 14px; padding-inline: 10px; gap: 5px }
   .discover { gap: 10px; margin-bottom: 20px; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) }
   .discover .search-field input, .discover .filter { height: 48px; padding-right: 6px }
   .discover .search-field svg { top: 14px }
@@ -68,7 +68,10 @@
 }
 @media (max-width: 620px) {
   .spots, .place-basics { grid-template-columns: minmax(0, 1fr) }
-  .discover input::placeholder { color: transparent }
+  .discover .search-field input { padding-left: 35px }
+  .discover .search-field svg { left: 10px; width: 17px }
+  .discover input::placeholder { font-size: 14px }
+  .discover .filter { padding-left: 8px }
   .place-editor, .spot { width: 100% }
   .place-editor .btn, .comments .btn { padding-inline: 11px }
   .comments .btn { flex: none }
@@ -78,5 +81,13 @@
   .reactions { gap: 8px }
   .reactions .btn { padding-inline: 8px }
   .comments form > div { flex-wrap: wrap }
-  .explore .page-heading h1 { font-size: 25px }
+  .explore .page-heading h1 { font-size: clamp(22px, 7.1vw, 25px) }
+  .explore .saved-filter { padding-inline: 8px; gap: 4px }
+  .discover { gap: 8px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) }
+  .discover .filter { padding-left: 6px }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cover img { transition: transform .24s }
+  .spot-open:hover .cover img { transform: scale(1.035) }
 }

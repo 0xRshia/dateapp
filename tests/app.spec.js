@@ -123,6 +123,11 @@ test('pointer clicks hide outlines and the date grid supports keyboard navigatio
   await page.getByRole('link', { name: 'Date planner' }).click()
   await button(page, 'Next day').click()
   await expect(button(page, 'Next day')).toHaveCSS('outline-style', 'none')
+  // Start keyboard traversal with a forward Tab so WebKit leaves pointer focus.
+  await page.keyboard.press('Tab')
+  await expect(page.locator('.calendar-scroll')).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(button(page, 'Next day')).toBeFocused()
   await page.keyboard.press('Shift+Tab')
   await expect(button(page, 'Choose day')).toBeFocused()
   await expect(button(page, 'Choose day')).toHaveCSS('outline-style', 'solid')
@@ -322,5 +327,118 @@ test.describe('phone', () => {
     await swipe('touchEnd')
     await expect.poll(scrollPosition).toBeGreaterThan(before)
     await expect(dialog(page)).not.toBeVisible()
+  })
+})
+
+test.describe('mobile planning shortcuts', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 568 } })
+
+  test('landscape phones keep the picker controls and timeline on screen', async ({ page }) => {
+    async function fitsAboveNavigation(selector) {
+      await expect.poll(() => page.locator(selector).evaluate(element => {
+        const nav = document.querySelector('nav')
+        const bottom = getComputedStyle(nav).position === 'fixed' ? nav.getBoundingClientRect().top : innerHeight
+        const rect = element.getBoundingClientRect()
+        return rect.height > 0 && rect.top >= 0 && rect.bottom <= bottom && document.documentElement.scrollWidth <= innerWidth
+      })).toBe(true)
+    }
+    for (const [width, height] of [[568, 320], [667, 375], [844, 390]]) {
+      await page.setViewportSize({ width, height })
+      await page.evaluate(() => document.fonts.ready)
+      await fitsAboveNavigation('.library-links')
+      await page.getByRole('link', { name: 'Date planner' }).tap()
+      await fitsAboveNavigation('.calendar-scroll')
+      await page.getByRole('link', { name: 'Date picker' }).tap()
+    }
+  })
+
+  test('a saved spin can immediately become a plan on a short phone', async ({ page }) => {
+    await page.evaluate(() => document.fonts.ready)
+    const nav = await page.getByRole('navigation').boundingBox()
+    const library = await page.locator('.library-links').boundingBox()
+    expect(library.y + library.height).toBeLessThan(nav.y)
+    await button(page, 'Spin the wheel').tap()
+    const name = await dialog(page).locator('h3').innerText()
+    await button(page, 'Will do').tap()
+    await expect(button(page, 'Undo')).toBeVisible()
+    await button(page, 'Will do 1').tap({ timeout: 2000 })
+    await button(page, 'Plan — ' + name).tap()
+    await expect(page).toHaveURL(/#planner$/)
+    await expect(page.getByLabel('Plan name')).toHaveValue(name)
+    await expect(page.getByLabel('From Will do').locator('option:checked')).toHaveText(name)
+    await expect(button(page, 'Save plan')).toBeInViewport({ ratio: 1 })
+    await chooseDate(page, 'Date', '2028-03-14')
+    await button(page, 'Save plan').tap()
+    await expect(button(page, 'Choose day')).toContainText('Mar 14, 2028')
+    await expect(page.locator('.block')).toContainText(name)
+    await page.goBack()
+    await expect(button(page, 'Will do 1')).toBeVisible()
+  })
+
+  test('spinning still finishes when the browser drops CSS transitions', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.addStyleTag({ content: '.rotor { transition: none !important }' })
+    await button(page, 'Spin for a date').tap()
+    await expect(button(page, 'Will do')).toBeVisible()
+    await button(page, 'Skip').tap()
+    await expect(button(page, 'Spin the wheel')).toBeEnabled()
+    await button(page, 'History').tap()
+    await expect(dialog(page).getByRole('listitem')).toHaveCount(1)
+    await expect(dialog(page)).toContainText('Skipped')
+  })
+
+  test('search tags and retain the selected Will do item in the plan form', async ({ page }) => {
+    await button(page, 'Idea pool 300').tap()
+    await page.getByLabel('Search ideas').fill('reservation')
+    await button(page, 'Will do — Escape room').tap()
+    await button(page, 'Close').tap()
+    await page.getByRole('link', { name: 'Date planner' }).tap()
+    await button(page, 'Add plan').tap()
+    const select = page.getByLabel('From Will do')
+    await select.selectOption({ label: 'Escape room' })
+    await expect(select.locator('option:checked')).toHaveText('Escape room')
+    await expect(page.getByLabel('Plan name')).toHaveValue('Escape room')
+    await expect(page.getByLabel('End time')).toBeInViewport({ ratio: 1 })
+    await page.getByLabel('Description').fill('Bring tickets')
+    await expect(button(page, 'Close')).toBeInViewport({ ratio: 1 })
+    await button(page, 'Save plan').tap()
+    await expect(page.locator('.block')).toContainText('Bring tickets')
+  })
+
+  test('personal place search combines with filters and rerolls choose a different match', async ({ page }) => {
+    await page.getByRole('link', { name: 'Places', exact: true }).tap()
+    for (const [name, type] of [['Café Azul', 'Café'], ['The Garden', 'Restaurant']]) {
+      await button(page, 'Add place').tap()
+      await dialog(page).getByLabel('Name', { exact: true }).fill(name)
+      await dialog(page).getByLabel('Type').selectOption(type)
+      await dialog(page).getByLabel('Description').fill('Near the park')
+      await button(dialog(page), 'Add place').tap()
+    }
+    await page.getByLabel('Search places').fill('CAFE')
+    await expect(page.locator('.place-list h3')).toHaveText(['Café Azul'])
+    await page.getByLabel('Filter by type').selectOption('Restaurant')
+    await expect(button(page, 'Pick a place')).toBeDisabled()
+    await button(page, 'Show all places').tap()
+    await page.getByLabel('Search places').fill('park')
+    await button(page, 'Pick a place').tap()
+    const first = await dialog(page).locator('h3').innerText()
+    await button(page, 'Pick again').tap()
+    await expect(dialog(page).locator('h3')).not.toHaveText(first)
+    await button(page, 'Pick again').tap()
+    await expect(dialog(page).locator('h3')).toHaveText(first)
+  })
+
+  test('new annual events open on the chosen date and keep that date in planner', async ({ page }) => {
+    await page.getByRole('link', { name: 'Calendar' }).tap()
+    await button(page, 'Skip for now').tap()
+    await chooseDate(page, 'Go to date', '2030-05-01')
+    await button(page, 'Add event').tap()
+    await page.getByLabel('Event name').fill('First picnic')
+    await chooseDate(page, 'Date', '2028-02-29')
+    await page.getByLabel('Repeat every year').check()
+    await button(page, 'Save event').tap()
+    await expect(button(page, 'Go to date')).toContainText('February 2028')
+    await page.getByRole('link', { name: 'Plan this day' }).tap()
+    await expect(button(page, 'Choose day')).toContainText('Feb 29, 2028')
   })
 })

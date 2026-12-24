@@ -26,6 +26,10 @@ export function parseIdeas(source) {
   return ideas
 }
 
+export function searchable(value) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+}
+
 export function eligibleIdeas(ideas, category) {
   return category ? ideas.filter(idea => idea.category === category) : ideas
 }

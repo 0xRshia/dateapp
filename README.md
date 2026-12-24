@@ -2,6 +2,8 @@
 
 Datepop is a mobile-first React app for picking dates, planning a day and saving restaurants and cafés. It runs in a browser and can be installed as a progressive web app.
 
+See the [user stories and acceptance criteria](docs/user-stories.md) and [mobile review](docs/mobile-review.md) for the workflows and release checks.
+
 ## Run locally
 
 Use Node.js 24 and npm. From this directory, run `npm ci` and then `npm run dev` for development.
@@ -26,10 +28,10 @@ Either person can choose **Disconnect partner**. Each keeps a copy of everything
 
 ## Use the app
 
-- **Date picker** draws uniformly from the remaining ideas in the selected category or the entire pool. Skip keeps an idea eligible. Open **Idea pool** to save or delete an idea without spinning. Undo restores the latest deletion while the pool is open. In **Will do**, check off ideas you’ve tried or return them to the pool. Checkmarks sync with the planner’s Will do list and stay separate from scheduled plans. **History** shows spins, choices, who made them and when. Previously stored choices have no timestamp and appear as earlier choices.
+- **Date picker** draws uniformly from the remaining ideas in the selected category or the entire pool. Skip keeps an idea eligible. Open **Idea pool** to save or delete an idea without spinning. Undo restores the latest deletion while the pool is open. Search the pool by name, category, notes or planning tags. In **Will do**, select **Plan** to open a prefilled plan, check off ideas you’ve tried or return them to the pool. Checkmarks sync with the planner’s Will do list and stay separate from scheduled plans. **History** shows spins, choices, who made them and when. Previously stored choices have no timestamp and appear as earlier choices.
 - **Date planner** shows a single local day. Click or tap for a one-hour plan, drag to select a range in 15-minute steps, or use Add plan for exact times. On touchscreens, hold briefly before dragging. Tap an existing plan to edit it. Overlapping plans share the timeline in separate columns. The end time 00:00 means the end of the selected day. Split overnight plans across two dates.
-- **Restaurants & cafés** lists places with their descriptions. Filter by type to narrow the random pick. On smaller screens the tab is labeled Places.
-- **Calendar** lists each date with plans once. Select a green-marked day or its date under **Plans this month** to open that day’s schedule in Planner. Tap the month heading or the planner’s date to jump to a different month, year and day. Select **Add event** to choose an event date, or open a listed event to edit it. All-day events can repeat annually.
+- **Restaurants & cafés** lists places with their descriptions. Search names and notes or filter by type to narrow the random pick. **Pick again** chooses a different matching place. On smaller screens the tab is labeled Places.
+- **Calendar** lists each date with plans once. Select a green-marked day or its date under **Plans this month** to open that day’s schedule in Planner. Use **Plan this day** to open an empty day in Planner. Tap the month heading or the planner’s date to jump to a different month, year and day. Select **Add event** to choose an event date, or open a listed event to edit it. All-day events can repeat annually.
 - **Special dates** opens automatically for the first person to visit Calendar online. Either partner can reopen it to update birthdays and the anniversary. Hearts mark those dates, Valentine’s Day, New Year’s Eve and New Year’s Day. February 29 repeats on February 28 in shorter years.
 - **Explore** searches published names, types and descriptions. Filter by type or **Saved**. Hearts save places for the couple, including when a partner connects later. Votes are individual and can be changed or removed. Signed-in users can read comments and see the author’s username. Your own entries in **Places** stay separate.
 

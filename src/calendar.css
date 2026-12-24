@@ -16,7 +16,13 @@
 .agenda-item + .agenda-item { border-top: 1px solid #e0d9ce }
 .plan-date svg:first-child { width: 36px; height: 36px; padding: 7px; border-radius: 10px; background: #c8ecdf }
 .date-number { flex: none; text-align: center; min-width: 36px; border-radius: 10px; padding: 6px; background: #ffecb6 }
-.free-day { padding: 8px 0 }
+.free-day { padding: 4px 0 }
+.day-schedule-link {
+  display: flex; gap: 8px; align-items: center; border-radius: 12px; padding: 10px 12px;
+  background: #d7f3e8; min-height: 46px; margin-top: 8px; font-size: 15px;
+}
+.day-schedule-link svg:last-child { margin-left: auto }
+.day-schedule-link:hover { background: #b7ebd8 }
 @media (hover: hover) {
   button.agenda-item:hover strong, .plan-date:hover time { text-decoration: underline; text-underline-offset: 4px }
 }

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 270" fill="none" stroke="#291f25" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="cloth" width="30" height="28" patternUnits="userSpaceOnUse">
+      <path fill="#fff5df" stroke="none" d="M0 0h30v28H0z"/>
+      <path fill="#ff839b" fill-opacity=".52" stroke="none" d="M0 0h15v28H0z"/>
+      <path fill="#ff839b" fill-opacity=".52" stroke="none" d="M0 0h30v14H0z"/>
+    </pattern>
+    <path id="spark" fill="#ffdc68" d="M0-15Q2-2 12 0 2 2 0 15-2 2-12 0-2-2 0-15Z"/>
+    <path id="heart" fill="#ff647f" d="M0 12C-25-3-10-19 0-8 10-19 25-3 0 12Z"/>
+    <g id="flower" fill="#fffdf3" stroke-width="2.7">
+      <path d="M-5-5C-11-18 10-19 5-5 18-12 20 9 6 5 15 16-6 22-4 8-16 17-21-5-5-5Z"/>
+      <circle r="4.5" fill="#ffce4d"/>
+    </g>
+    <g id="sprig" fill="#8bd3a2">
+      <path d="M0 0Q-16-19-38-16-34 2 0 0ZM3-6Q-4-31 16-36 25-18 3-6Z"/>
+      <path d="M3 9Q-14-19-9-53" fill="none"/>
+      <use href="#flower" transform="translate(-9 -50) scale(1.15)"/>
+    </g>
+  </defs>
+
+  <!-- Café window and striped valance -->
+  <path fill="#ffe5a0" d="M59 220V96Q59 14 150 14H290Q381 14 381 96V220Z"/>
+  <path stroke="none" fill="#fff1c8" d="M62 152Q182 58 379 137V222H62Z"/>
+  <g stroke-width="3.2">
+    <path fill="#ff9db7" d="M49 57 77 17Q84 7 97 7H343Q356 7 363 17L391 57V64C391 94 353 94 353 64 353 94 315 94 315 64 315 94 277 94 277 64 277 94 239 94 239 64 239 94 201 94 201 64 201 94 163 94 163 64 163 94 125 94 125 64 125 94 87 94 87 64 87 94 49 94 49 64Z"/>
+    <path fill="#fffbec" d="M87 64V57L109 7H141L125 57V64C125 94 87 94 87 64ZM163 64V57L172 7H204L201 57V64C201 94 163 94 163 64ZM239 64V57L236 7H268L277 57V64C277 94 239 94 239 64ZM315 64V57L299 7H331L353 57V64C353 94 315 94 315 64Z"/>
+    <path d="M49 57H391"/>
+  </g>
+  <use href="#spark" x="30" y="106"/>
+  <use href="#spark" transform="translate(406 89) scale(.8)"/>
+  <use href="#spark" transform="translate(16 132) scale(.53)"/>
+  <path d="M409 126l8-10m1 19 14-1M38 52l-7-11m-2 23-16-3"/>
+  <use href="#heart" transform="translate(217 116) rotate(-8) scale(1.45)"/>
+  <path d="M208 109q1-5 5-4" stroke="#fff4e9" stroke-width="3"/>
+  <use href="#heart" transform="translate(247 95) rotate(15) scale(.64)"/>
+
+  <!-- The pair share a strawberry float. -->
+  <path fill="#87d9cf" d="M89 224C98 165 176 165 185 224Z"/>
+  <g transform="rotate(8 141 153)">
+    <path fill="#ffa55c" d="M85 148 87 100Q88 91 97 96L122 112Q141 108 160 112L184 97Q193 91 194 101L197 148Q209 201 141 201T85 148Z"/>
+    <path fill="#ff7c84" stroke="none" d="M97 127 98 108 113 118ZM184 127 183 108 168 118Z"/>
+    <path fill="#da6835" stroke="none" d="M123 114q4 17 11 18l-1-20Zm15-2q3 19 10 21l2-21Z"/>
+    <ellipse cx="145" cy="177" rx="26" ry="17" stroke="none" fill="#fff6e3"/>
+    <g fill="#291f25" stroke="none">
+      <ellipse cx="119" cy="153" rx="5" ry="7"/>
+      <ellipse cx="166" cy="153" rx="5" ry="7"/>
+      <path d="M138 163q6-5 13 0 3 3-6 9-10-5-7-9"/>
+    </g>
+    <path d="M145 171q-6 10-14 3m14-3q6 10 14 3m-58-15-26-5m25 15-21 5m102-15 24-5m-23 15 19 5" stroke-width="3.2"/>
+    <path stroke="#ff7378" stroke-width="9" d="M108 165h7m55 0h7"/>
+  </g>
+  <path fill="#c6adff" d="M255 224C265 165 343 165 352 224Z"/>
+  <g transform="rotate(-8 302 151)">
+    <path fill="#fffaf0" d="M259 135C221 74 280 60 290 120Q301 118 312 120C322 56 376 74 344 136 371 174 351 202 301 202 249 202 230 172 259 135Z"/>
+    <path d="M263 100q6 6 10 19m62-19q-6 6-7 19" stroke="#ffafbe" stroke-width="10"/>
+    <ellipse cx="275" cy="154" rx="5" ry="7" stroke="none" fill="#291f25"/>
+    <path d="M311 155q7-12 15 0" stroke-width="5"/>
+    <path stroke="#ff94a0" stroke-width="9" d="M263 167h8m50 0h8"/>
+    <path fill="#291f25" stroke="none" d="M289 163q6-5 13 0 3 3-6 9-10-5-7-9"/>
+    <path d="M296 171q-6 10-14 3m14-3q6 10 14 3" stroke-width="3.2"/>
+    <use href="#flower" transform="translate(342 130) rotate(12)"/>
+  </g>
+  <path fill="url(#cloth)" d="M75 216Q79 211 93 211H347Q361 211 365 216L391 248Q396 257 381 257H59Q44 257 49 248Z"/>
+  <g fill="#ffa55c">
+    <rect x="101" y="201" width="32" height="21" rx="10"/>
+    <rect x="148" y="201" width="32" height="21" rx="10"/>
+  </g>
+  <g fill="#fffaf0">
+    <rect x="260" y="201" width="32" height="21" rx="10"/>
+    <rect x="307" y="201" width="32" height="21" rx="10"/>
+  </g>
+  <use href="#sprig" transform="translate(53 239) rotate(-14)"/>
+  <use href="#sprig" transform="translate(387 239) scale(-1 1) rotate(-14)"/>
+  <ellipse cx="220" cy="234" rx="35" ry="6" stroke="none" fill="#ca475b" opacity=".42"/>
+  <g stroke-width="3.2">
+    <path stroke-width="9" d="M214 184l-11-37-15-5m38 42 11-37 15-5"/>
+    <path stroke="#fffaf0" stroke-width="3" d="M214 184l-11-37-15-5m38 42 11-37 15-5"/>
+    <path fill="#fffdf3" d="M194 179q-3-12 8-14 2-12 14-10 13-7 19 7 13 0 11 17Z"/>
+    <circle cx="221" cy="156" r="8" fill="#ff5068"/>
+    <path d="M221 148q1-10 8-10"/>
+    <path fill="#ff779b" d="M195 183h50l-7 45q0 7-18 7t-18-7Z"/>
+    <rect x="191" y="175" width="58" height="11" rx="5" fill="#fffdf3"/>
+    <use href="#heart" transform="translate(220 207) scale(.7)" style="fill:#fff6e3"/>
+    <path d="M204 193l3 18" stroke="#fffdf3"/>
+  </g>
+</svg>

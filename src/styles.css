@@ -10,6 +10,7 @@
   --display: 'Caprasimo', Georgia, serif;
   --top: 90px;
   --bottom: 0px;
+  --sync: 0px;
   color: var(--ink);
   background: var(--paper);
   font: 550 16px/1.45 'DM Sans Variable', sans-serif;
@@ -21,8 +22,9 @@
 body, h1, h2, h3, p, ul { margin: 0 }
 body {
   min-width: 300px;
-  background: radial-gradient(circle, #efdfc8 1.15px, transparent 1.4px) center top / 24px 24px;
+  background: radial-gradient(circle, #f0e2d0 1px, transparent 1.25px) center top / 24px 24px;
 }
+#root:has(.sync-message) { --sync: 38px }
 #root { min-height: 100dvh; padding-bottom: var(--bottom) }
 h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; letter-spacing: -.035em; text-wrap: balance }
 h1 { font-size: clamp(40px, 4vw, 56px) }
@@ -99,7 +101,7 @@ nav a[aria-current] { background: var(--rose); border-color: var(--ink); box-sha
 .picker {
   width: min(84%, 1130px);
   margin: auto;
-  min-height: calc(100svh - var(--top) - env(safe-area-inset-top));
+  min-height: calc(100svh - var(--top) - var(--sync) - env(safe-area-inset-top));
   display: grid;
   align-content: center;
   grid-template-columns: 49% 40%;
@@ -108,6 +110,7 @@ nav a[aria-current] { background: var(--rose); border-color: var(--ink); box-sha
   grid-template-rows: 1fr 1.25fr;
   padding: 64px 0 max(72px, 11svh);
 }
+.wheel-space { display: contents }
 .wheel {
   grid-area: wheel;
   align-self: center;
@@ -124,7 +127,7 @@ nav a[aria-current] { background: var(--rose); border-color: var(--ink); box-sha
 .wheel > svg { width: 100% }
 .rotor { transform-origin: 50% 50% }
 .sticker { transform: rotate(var(--counter-turn)) }
-.rotor.spinning, .spinning .sticker { transition: transform 2.85s cubic-bezier(.15,.64,.12,1) }
+.rotor.spinning, .spinning .sticker { transition: transform 2.1s cubic-bezier(.15,.64,.12,1) }
 @media (hover: hover) {
   .wheel:hover:enabled .pointer { transform: translateY(3px) }
 }
@@ -143,7 +146,7 @@ nav a[aria-current] { background: var(--rose); border-color: var(--ink); box-sha
 .controls { grid-area: controls; align-self: start; min-width: 0 }
 .field-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px }
 .field-label label { font-size: 16px; font-weight: 800 }
-.history-link { display: flex; align-items: center; gap: 5px; font-size: 15px; padding: 8px 0 8px 8px; margin-block: -8px }
+.history-link { display: flex; align-items: center; gap: 5px; font-size: 15px; padding-left: 10px; min-height: 44px; margin-block: -10px }
 .history-link:hover { text-decoration: underline; text-underline-offset: 3px }
 .pick-outcome { background: #e8e0fd; border-radius: 12px; font-size: 13px; font-weight: 800; padding: 5px 9px; flex: none; max-width: 35%; text-align: center }
 .pick-outcome[data-result=saved] { background: #ffd2e1 }
@@ -175,20 +178,24 @@ nav a[aria-current] { background: var(--rose); border-color: var(--ink); box-sha
   box-shadow: 4px 5px var(--ink);
 }
 .spin:disabled { background: #ffc0d5 }
-.pool-empty { margin-top: 14px }
-.library-links { display: flex; align-items: center; justify-content: center; gap: clamp(13px, 1.8vw, 26px); margin-top: 27px }
-.library-links::before { content: ''; height: 23px; width: 1.5px; background: #c9bfb1; order: 1 }
-.library-links button { gap: 8px; font-size: 16px; padding: 10px 0; white-space: nowrap }
-.library-links button:last-child { order: 2 }
-.library-links span {
-  border-radius: 30px;
-  padding: 2px 9px;
-  background: #ffeaab;
-  font-size: 14px;
-  min-width: 27px;
-  font-variant-numeric: tabular-nums;
+.pool-empty { margin-top: 12px; text-align: center; font-size: 15px }
+.pool-empty .text-link { min-height: 44px }
+.library-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 22px }
+.library-links button {
+  min-height: 50px; border: 2px solid; border-radius: 14px; background: #fff0bc;
+  font-size: 16px; gap: 8px; white-space: nowrap; box-shadow: 2px 2px var(--ink);
 }
-.library-links button:last-child span { background: #ffd2e1 }
+.library-links button:last-child { background: #ffe0ec }
+.library-links span {
+  border-radius: 30px; padding: 2px 8px; background: #fffdf6;
+  font-size: 14px; min-width: 26px; font-variant-numeric: tabular-nums;
+}
+.library-links button:active { transform: translate(1px, 2px); box-shadow: none }
+.plan-idea {
+  display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 4px 0 -7px;
+  color: #803652; font-size: 15px;
+}
+.plan-idea:hover { text-decoration: underline }
 
 html:has(dialog[open]) { overflow: hidden }
 dialog {
@@ -223,6 +230,13 @@ input:not([type=checkbox], [type=radio]), textarea, form select, .filter {
   font-weight: 540;
   font-size: 16px;
 }
+input::placeholder, textarea::placeholder { color: #776d6a; opacity: 1 }
+form label > select, .discover select.filter {
+  appearance: none;
+  padding-right: 28px;
+  background: #fffefa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%23271f22' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 6px center / 20px no-repeat;
+  text-overflow: ellipsis;
+}
 textarea { min-height: 87px; resize: vertical }
 input[type=checkbox] { accent-color: var(--ink); width: 21px; height: 21px; flex: none }
 .load-error { max-width: 600px; margin: auto; padding: 12vh 25px }
@@ -241,8 +255,9 @@ input[type=checkbox] { accent-color: var(--ink); width: 21px; height: 21px; flex
   border-radius: 16px;
   width: max-content;
   max-width: 94%;
+  pointer-events: none;
 }
-.toast button { color: var(--sun); padding: 3px 6px }
+.toast button { color: var(--sun); padding: 3px 8px; margin-block: -10px; min-height: 44px; pointer-events: auto }
 .result { text-align: center }
 .result .dialog-heading { margin-bottom: 8px }
 .result .dialog-heading h2 { font: 750 17px 'DM Sans Variable', sans-serif; letter-spacing: 0 }
@@ -313,34 +328,55 @@ input[type=checkbox] { accent-color: var(--ink); width: 21px; height: 21px; flex
   }
   nav a { flex-direction: column; flex: 1 1 0; max-width: 110px; font-size: clamp(12px, 3.2vw, 14px); gap: 3px; padding: 5px 0; border-radius: 15px }
   .picker {
-    width: min(88%, 420px);
-    min-height: calc(100svh - var(--top) - var(--bottom) - env(safe-area-inset-top));
+    width: min(90%, 420px);
+    min-height: calc(100svh - var(--top) - var(--bottom) - var(--sync) - env(safe-area-inset-top));
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: clamp(19px, 3.5svh, 36px) 0 16px;
+    padding: clamp(16px, 3svh, 36px) 0 clamp(16px, 2.7svh, 30px);
+    gap: clamp(18px, 3svh, 30px);
   }
-  .intro { order: -1; align-self: center; text-align: center; padding-bottom: clamp(22px, 3.3svh, 34px) }
-  .intro h1 { font-size: clamp(32px, 9.5vw, 46px); margin: auto }
+  .intro { order: -1; align-self: center; text-align: center; padding-bottom: 0 }
+  .intro h1 { font-size: clamp(31px, 9.5vw, 46px); margin: auto }
   .intro p { font-size: 16px; margin-top: 6px }
-  .wheel { min-width: 0; width: min(94%, 39svh, 100svh - 530px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-width: none }
-  .controls { width: 100%; margin-top: clamp(18px, 3svh, 30px) }
+  /* Let the wheel use the space left after the controls, including safe areas. */
+  .wheel-space {
+    display: grid; place-items: center; container-type: size; width: 100%;
+    flex: 1 0 150px; min-height: 150px; max-height: 400px;
+  }
+  .wheel { min-width: 0; width: min(94cqw, 98cqh); max-width: none }
+  .controls { width: 100% }
+  .picker ~ .toast { top: calc(var(--top) + env(safe-area-inset-top) + 10px); bottom: auto }
   .category-select select { height: 51px; font-size: 16px; padding-left: 49px; border-radius: 13px }
   .category-select svg:first-child { left: 16px; width: 20px }
   .category-select svg:last-child { right: 16px; width: 20px }
   .field-label { margin-bottom: 6px }
   .field-label label { font-size: 14px }
   .spin { min-height: 56px; margin-top: 15px; font-size: 22px; border-radius: 14px; box-shadow: var(--shadow) }
-  .library-links { margin-top: 14px; gap: 16px }
+  .library-links { margin-top: 16px; gap: 12px }
+  .library-links button { min-height: 46px; border-radius: 13px }
   .library-links span { font-size: 13px; min-width: 24px; padding-inline: 7px }
 }
 @media (max-width: 550px) {
-  dialog { width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: 24px 24px 0 0; border-bottom: 0; box-shadow: none }
+  dialog { width: 100%; max-height: 92dvh; scroll-padding-block: 74px 90px; margin: auto 0 0; border-radius: 24px 24px 0 0; border-bottom: 0; box-shadow: none }
   .dialog-content { padding: 20px 20px calc(25px + env(safe-area-inset-bottom)) }
   .dialog-heading h2 { font-size: 26px }
   .library { width: 100% }
   .idea-list li { padding-right: 0; gap: 6px }
+  dialog:not(.date-picker, .result, .spot) > .dialog-content > .dialog-heading {
+    position: sticky; top: 0; z-index: 2; background: var(--paper);
+    margin: -20px -20px 16px; padding: 12px 12px 10px 20px; border-bottom: 1px solid #e6d9c9;
+  }
+  dialog:not(.date-picker) form > .actions {
+    position: sticky; bottom: 0; z-index: 1; background: var(--paper); border-top: 1px solid #e6d9c9;
+    margin: 0 -20px calc(-25px - env(safe-area-inset-bottom));
+    padding: 12px 20px calc(17px + env(safe-area-inset-bottom)); gap: 10px;
+  }
+  dialog form { gap: 14px }
+  dialog form > .actions .btn { padding-inline: 12px }
+  dialog form > .actions .primary { flex-grow: 1 }
+  dialog input, dialog textarea, dialog select { scroll-margin-block: 8px }
   .result .actions { flex-wrap: wrap }
   .result .btn { font-size: 15px; flex-direction: column; gap: 4px }
   .result h3 { font-size: 28px }
@@ -367,23 +403,19 @@ input[type=checkbox] { accent-color: var(--ink); width: 21px; height: 21px; flex
 
 @media (max-width: 800px) and (max-height: 830px) {
   :root { --top: 64px; --bottom: calc(68px + env(safe-area-inset-bottom)) }
-  .picker { padding-block: 18px 6px }
-  .controls { margin-top: 16px }
-  .intro { padding-bottom: 22px }
-  .library-links { margin-top: 10px }
-  .wheel { width: min(94%, 38svh) }
+  .picker { padding-block: 18px 14px; gap: 18px }
+  .library-links { margin-top: 14px }
   nav { padding-top: 4px; padding-bottom: calc(5px + env(safe-area-inset-bottom)) }
 }
 @media (max-width: 800px) and (max-height: 760px) {
   .intro p { display: none }
   .intro h1 { font-size: 32px }
-  .wheel { width: min(94%, max(213px, 100svh - 426px - env(safe-area-inset-bottom) - env(safe-area-inset-top))) }
+  .picker { gap: 16px }
   .spin { min-height: 52px; margin-top: 12px }
 }
 @media (max-width: 800px) and (max-height: 640px) {
   .intro { display: none }
-  .wheel { width: min(220px, 38svh) }
-  .picker { padding-top: 14px }
+  .picker { padding-block: 14px 12px; gap: 15px }
 }
 
 .skip-link { position: fixed; top: 8px; left: 8px; z-index: 4; background: var(--paper); padding: 10px 16px }
@@ -438,8 +470,54 @@ main:focus-visible { outline-offset: -3px }
 }
 @media (max-width: 380px) {
   .top .brand { font-size: 21px }
-  .top .brand img { display: none }
+  .top .brand img { width: 23px; height: 23px }
   .top .add { padding-inline: 6px; font-size: 13px }
   .top nav a { font-size: 11px }
   .top nav:has(a[href="#admin"]) a { font-size: 10px }
+}
+
+@media (max-width: 350px) {
+  .top-inner { width: 95% }
+  .top .brand { font-size: 19px; gap: 2px }
+  .top .brand img { width: 20px; height: 20px }
+  .top .add svg { width: 17px }
+  .library-links button { font-size: 13px; gap: 4px }
+  .library-links button svg { width: 18px }
+  .library-links span { padding-inline: 5px }
+}
+@media (max-height: 440px) {
+  dialog:not(.date-picker) .dialog-content .dialog-heading, dialog:not(.date-picker) form > .actions { position: static }
+}
+
+/* In landscape the wheel and controls can share a row. */
+@media (min-width: 550px) and (max-height: 500px) {
+  :root { --top: 60px }
+  .top-inner, .picker, .page {
+    width: min(94%, 1050px);
+    padding-inline: env(safe-area-inset-left) max(5px, env(safe-area-inset-right));
+  }
+  .picker {
+    display: grid; grid-template-columns: 42% 54%; grid-template-areas: 'wheel controls';
+    grid-template-rows: auto; gap: 4%; align-items: center;
+    min-height: calc(100svh - var(--top) - var(--bottom) - var(--sync) - env(safe-area-inset-top));
+    padding-block: 10px;
+  }
+  .picker .intro { display: none }
+  .wheel-space { display: contents }
+  .wheel { min-width: 0; width: min(100%, 100svh - var(--top) - var(--bottom) - var(--sync) - 30px) }
+  .controls { align-self: center }
+  .field-label { margin-bottom: 5px }
+  .category-select select { height: 45px; font-size: 16px; padding-inline: 46px; border-radius: 12px }
+  .category-select svg:first-child { left: 13px }
+  .category-select svg:last-child { right: 12px }
+  .spin { font-size: 20px; min-height: 46px; margin-top: 10px; border-radius: 12px }
+  .library-links { gap: 8px; margin-top: 11px }
+  .library-links button { gap: 4px; min-height: 44px; font-size: 14px }
+  .library-links span { font-size: 13px; padding-inline: 5px }
+  .picker ~ .toast { left: 22%; bottom: calc(10px + var(--bottom)); max-width: 41%; font-size: 14px; padding-inline: 10px }
+}
+@media (min-width: 550px) and (max-width: 800px) and (max-height: 500px) {
+  :root { --bottom: calc(56px + env(safe-area-inset-bottom)) }
+  .top nav { padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right)) }
+  .top nav a { flex-direction: row; font-size: 12px; min-height: 44px; gap: 5px }
 }

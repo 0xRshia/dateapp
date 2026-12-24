@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { eligibleIdeas, illustrationFor, pick } from './ideas'
+import { useEffect, useEffectEvent, useState } from 'react'
+import { eligibleIdeas, illustrationFor, pick, searchable } from './ideas'
 import { newId } from './store'
 import Icon from './Icon'
 import IdeaCheckbox from './IdeaCheckbox'
@@ -48,16 +48,17 @@ function AddIdea({ categories, category, onAdd, close }) {
   )
 }
 
-function Library({ savedList, items, close, decide, save }) {
+function Library({ savedList, items, close, decide, save, planIdea }) {
   const [query, setQuery] = useState('')
   const [removed, setRemoved] = useState(null)
-  const results = items.filter(idea => (idea.name + ' ' + idea.category).toLowerCase().includes(query.trim().toLowerCase()))
+  const search = searchable(query.trim())
+  const results = items.filter(idea => searchable([idea.name, idea.category, idea.description, ...idea.tags].join(' ')).includes(search))
   return (
     <Dialog title={savedList ? 'Will do' : 'Idea pool'} onClose={close} className="library">
-      {savedList && <p>Check off ideas you’ve tried or schedule them in the date planner.</p>}
+      {savedList && !!items.length && <p>Plan a date or check off ideas you’ve tried.</p>}
       {items.length > 0 && <div className="search-field">
         <Icon name="search"/>
-        <input type="search" aria-label="Search ideas" placeholder="Search ideas or categories"
+        <input type="search" aria-label="Search ideas" placeholder="Search ideas, categories or tags"
           value={query} onChange={event => setQuery(event.target.value)}/>
       </div>}
       {removed && <div className="pool-undo" role="status">
@@ -72,6 +73,8 @@ function Library({ savedList, items, close, decide, save }) {
               <strong className={idea.done ? 'done' : ''}>{idea.name}</strong>
               <small>{idea.category}</small>
               {idea.description && <p>{idea.description}</p>}
+              {savedList && <button className="plan-idea" aria-label={'Plan — ' + idea.name}
+                onClick={() => planIdea(idea)}><Icon name="calendar" size={17}/>Plan</button>}
             </div>
             {savedList
               ? <button className="icon-btn" title="Return to pool" aria-label={'Return to pool — ' + idea.name}
@@ -137,7 +140,7 @@ function Result({ idea, sticker, decide }) {
   )
 }
 
-export default function Picker({ ideas, pool, saved, history, modal, show, close, save, notify }) {
+export default function Picker({ ideas, pool, saved, history, modal, show, close, save, notify, planIdea }) {
   const [category, setCategory] = useState('')
   const [angle, setAngle] = useState(0)
   const categories = [...new Set(ideas.map(idea => idea.category))].sort()
@@ -166,6 +169,14 @@ export default function Picker({ ideas, pool, saved, history, modal, show, close
     }
   }
 
+  // Browsers can drop transitionend if motion is disabled or interrupted.
+  const finishSpin = useEffectEvent(stop)
+  useEffect(() => {
+    if (!spinning) return
+    const timer = setTimeout(finishSpin, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2400)
+    return () => clearTimeout(timer)
+  }, [spinning])
+
   function addIdea(idea) {
     if (save({ type: 'idea', item: idea })) {
       if (category) setCategory(idea.category)
@@ -187,18 +198,20 @@ export default function Picker({ ideas, pool, saved, history, modal, show, close
 
   return (
     <main id="content" tabIndex={-1} className="picker">
-      <Wheel angle={angle} spinning={spinning} onSpin={spin} onStop={stop} disabled={disabled}/>
+      <div className="wheel-space">
+        <Wheel angle={angle} spinning={spinning} onSpin={spin} onStop={stop} disabled={disabled}/>
+      </div>
       <div className="intro">
         <h1>Date roulette<svg viewBox="0 0 46 48" aria-hidden="true">
           <path d="M5 22 10 5m7 23L32 10M23 39l19-5" stroke="currentColor" fill="none" strokeLinecap="round" strokeWidth="5.5"/>
         </svg></h1>
-        <p>Let the wheel pick your next date idea.</p>
+        <p>What should we do together?</p>
       </div>
       <div className="controls">
         <div className="field-label">
           <div>
             <label htmlFor="category">Category</label>
-            {category && <small> · {available.length} {available.length === 1 ? 'idea' : 'ideas'}</small>}
+            <small> · {available.length} {available.length === 1 ? 'idea' : 'ideas'}</small>
           </div>
           <button className="history-link" onClick={() => show({ type: 'history' })} disabled={spinning}>
             <Icon name="history" size={17}/>History
@@ -212,9 +225,11 @@ export default function Picker({ ideas, pool, saved, history, modal, show, close
           </select>
           <Icon name="down" size={23}/>
         </div>
-        {!available.length && <p className="pool-empty">{pool.length
-          ? 'No ideas left in this category. Try another or add an idea.'
-          : 'Your pool is empty. Add an idea or return one from Will do.'}</p>}
+        {!available.length && <div className="pool-empty">
+          <p>{pool.length ? 'No ideas left in this category.' : 'Your idea pool is empty.'}</p>
+          {pool.length ? <button className="text-link" onClick={() => setCategory('')}>Show all categories</button>
+            : <button className="text-link" onClick={() => show({ type: 'add' })}>Add a date idea</button>}
+        </div>}
         <button className="btn spin" disabled={disabled} onClick={spin}>
           <Icon name="sparkle" size={27}/>{spinning ? 'Spinning…' : 'Spin the wheel'}
         </button>
@@ -223,7 +238,7 @@ export default function Picker({ ideas, pool, saved, history, modal, show, close
             <Icon name="stack" size={21}/>Idea pool <span>{pool.length}</span>
           </button>
           <button onClick={() => show({ type: 'saved' })} disabled={spinning}>
-            <Icon name="heart" size={21}/>Will do <span>{saved.length}</span>
+            <Icon name="heart" size={21} fill="var(--pink)"/>Will do <span>{saved.length}</span>
           </button>
         </div>
       </div>
@@ -232,7 +247,7 @@ export default function Picker({ ideas, pool, saved, history, modal, show, close
       {modal?.type === 'result' && <Result {...modal} decide={decide}/>}
       {modal?.type === 'history' && <History {...{ history, ideas, close }}/>}
       {['pool', 'saved'].includes(modal?.type) && <Library items={modal.type === 'pool' ? pool : saved}
-        savedList={modal.type === 'saved'} close={close} decide={decide} save={save}/>}
+        savedList={modal.type === 'saved'} close={close} decide={decide} save={save} planIdea={planIdea}/>}
     </main>
   )
 }
